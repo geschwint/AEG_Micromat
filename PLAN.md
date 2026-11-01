@@ -10,7 +10,7 @@ No grill or convection heater.
 
 | Topic | Decision |
 |---|---|
-| Switching | Relays only (no SCRs/triacs). Lamp may use a solid-state relay (undecided). |
+| Switching | Relays for fan, turntable and lamp (lamp may use a solid-state relay, undecided). **Magnetron: planned move from the relay to a triac switched on near the voltage peak** (2026-10-31, against the transformer's inrush; see `HARDWARE.md` "Magnetron by triac"). |
 | Door switches | The board carrying the door microswitches stays and is reused as-is. |
 | Inputs | Rotary encoder (time), potentiometer (power), original panel buttons on a resistor ladder (Stop, Quick start, Program, Rotate; time-set button dropped → menu) |
 | Indicators | Original panel LEDs: rotation active, max power |

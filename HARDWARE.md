@@ -45,7 +45,7 @@ Header also has: 3V3, 5V, VBAT, GND (×2+).
 | 12 | Encoder B | in | pull-up + RC filter |
 | 13 | Encoder push | in | pull-up |
 | 4 | Panel buttons (resistor ladder) | analog | ADC1, see below |
-| 16 | Stop button (optional dedicated) | in | onboard pull-up; button to GND. Unused if Stop stays on the ladder |
+| 16 | Mains zero-cross input (planned, for the magnetron triac) | in | from an AC-input opto, onboard pull-up; see "Magnetron by triac". Was reserved for a dedicated Stop button; Stop stays on the ladder |
 | 14 | Door sense | in | from opto or dry contact, pull-up |
 | 15 | Buzzer | out | LEDC PWM → transistor |
 | 2 | Power pot | analog | ADC1 |
@@ -54,7 +54,7 @@ Header also has: 3V3, 5V, VBAT, GND (×2+).
 | 6, 7, 21 | I2S mic SCK / WS / SD | — | optional (popcorn); SD in on 21 (has pull-up) |
 | 47, 48 | I2C: RTC (+ expander) | — | shared bus |
 
-Free after this: none on the header except 16 (if Stop is on the ladder). Extra buttons or outputs → I2C expander (PCF8574 / MCP23017) on 47/48.
+Free after this: none on the header (16 goes to the zero-cross input once the magnetron triac is built). Extra buttons or outputs → I2C expander (PCF8574 / MCP23017) on 47/48.
 
 ### Panel buttons: resistor ladder on GPIO4
 
@@ -77,11 +77,11 @@ The original panel buttons are reused: Stop, Quick start, Program, Rotate. The t
 | Quick start | 0.82 | 0.8–1.35 |
 | Stop | 0.30 | < 0.8 |
 
-- **Measured on the real panel (verified):** Stop 287–295, Quick start 806–811, Program 1565–1579, Rotate 2266–2272, none 3149 mV. **Later the readings rose** (contact resistance in the pads or the common return): Stop 375–562, Quick start 890–1017, Program 1718–1724, Rotate 2311–2370 mV. With the first windows a Stop at ~555 mV was decoded as Quick start, so Stop seemed to act as Quick start and the oven could only be stopped with the encoder. A third run: Stop 317–614, Quick start 1003–1085 mV (still rising). Windows in `Micromat/config.h` are now < 800 / < 1350 / < 2000 / < 2700 mV. Check the readings on the service screen now and then; cleaning the pads or a dedicated Stop pin (GPIO16) would give more margin.
-- Polled every ~10 ms (no interrupt needed); a key is accepted after 3 identical consecutive readings. As a safeguard against contacts that close gradually, a press acts after settling 60 ms (Stop at once), the lowest key seen during the press wins, and a lower key later in the same press still acts. Each release logs the lowest mV of the press. A dedicated Stop pin (GPIO16) would remove the dependence entirely.
+- **Measured on the real panel (verified):** Stop 287–295, Quick start 806–811, Program 1565–1579, Rotate 2266–2272, none 3149 mV. **Later the readings rose** (contact resistance in the pads or the common return): Stop 375–562, Quick start 890–1017, Program 1718–1724, Rotate 2311–2370 mV. With the first windows a Stop at ~555 mV was decoded as Quick start, so Stop seemed to act as Quick start and the oven could only be stopped with the encoder. A third run: Stop 317–614, Quick start 1003–1085 mV (still rising). Windows in `Micromat/config.h` are now < 800 / < 1350 / < 2000 / < 2700 mV. Check the readings on the service screen now and then; cleaning the pads gives more margin (GPIO16, once meant for a dedicated Stop, is planned for the zero-cross input).
+- Polled every ~10 ms (no interrupt needed); a key is accepted after 3 identical consecutive readings. As a safeguard against contacts that close gradually, a press acts after settling 60 ms (Stop at once), the lowest key seen during the press wins, and a lower key later in the same press still acts. Each release logs the lowest mV of the press.
 - The lowest resistor dominates when several buttons are pressed, so **Stop wins over any combination**. Combos can't be detected.
 - Windows tolerate +500 Ω contact resistance per button (membrane/carbon contacts). Set the final thresholds from real readings in `Test_Inputs`.
-- An open wire on the ladder reads as "no button". Optionally move Stop to its own pin (GPIO16) so it doesn't depend on the ladder wire. The door interlock covers the magnetron in hardware either way.
+- An open wire on the ladder reads as "no button". The door interlock covers the magnetron in hardware either way.
 
 ## Surrounding hardware (BOM draft)
 
@@ -91,7 +91,7 @@ The original panel buttons are reused: Stop, Quick start, Program, Rotate. The t
 - **Back-feed:** the header 5V pin is tied to USB VBUS. Feed it through a Schottky diode (e.g. SS34), or never plug USB into a PC while mains-powered.
 
 ### Relays and drivers
-- **K1 magnetron (decided): reuse the original power relay K22, an Omron G2R-1A-E: 12 VDC coil, SPST-NO, 16 A 250 VAC** (read 2026-10-11). It's already rated for the transformer's inrush. Coil from the 12 V rail of the combined 12 V + 5 V PSU (already chosen); coil ground tied to ESP32 ground.
+- **K1 magnetron: reuse the original power relay K22 (to be replaced by a triac stage, see "Magnetron by triac"), an Omron G2R-1A-E: 12 VDC coil, SPST-NO, 16 A 250 VAC** (read 2026-10-11). It's already rated for the transformer's inrush. Coil from the 12 V rail of the combined 12 V + 5 V PSU (already chosen); coil ground tied to ESP32 ground.
   - **Changed 2026-10-11 (see `ORIGINAL_HARDWARE.md`):** don't reuse the original driver transistor. The power board's logic side is very likely at mains potential (its triacs are gated directly), so take K22 off that board (desolder it or cut off its corner) and drive the coil with **our own** transistor from GPIO17:
     - NPN (BC337/2N2222, ~1 kΩ base resistor) or a logic-level MOSFET;
     - 1N4148/1N4007 across the coil;
@@ -104,6 +104,41 @@ The original panel buttons are reused: Stop, Quick start, Program, Rotate. The t
   - (Rejected: SparkFun Qwiic Quad Relay. Relays hold their state through an ESP32 reset, the fan interlock would depend on I2C, and relay noise could lock up the shared I2C bus. It's also a retired product.)
 - **K2 fan, K3 turntable:** small motors (~20–30 W); any 10 A relay.
 - **K4 lamp:** relay or SSR. A zero-cross SSR is fine for an incandescent lamp; an SSR's snubber leakage can make an LED lamp glow.
+
+### Magnetron by triac (planned, replaces the K1 relay)
+
+Why: the controller restarts while cooking, mostly within seconds of the magnetron switching on (the debug log, October 2026). The likely cause is the transformer's inrush current and the relay's switching spike disturbing the ESP32's supply. The owner is drawing a triac stage to replace K1.
+
+**Switch on near the voltage peak, never at the zero crossing.** The magnetron's high-voltage transformer is a large inductive load that runs close to saturation:
+- Its core flux lags the voltage by 90°, so in steady state the flux is zero at the voltage peak. Switching on there starts the core where it would be anyway: almost no inrush.
+- Switching on at a zero crossing makes the flux swing from 0 to twice its normal peak in the first half-cycle. The core saturates and the current jumps to many times normal: the worst case. So **no zero-crossing SSR or zero-crossing opto-triac driver (MOC3041/3043 type) for the magnetron**.
+- Remanence: the core keeps some flux after switching off, so the best moment is slightly off the peak, on the side that matches the remaining flux. A refinement: always end on the same half-cycle polarity (a triac stops at the next current zero once the gate drive is removed, so the firmware picks the last half-cycle by when it releases the drive), then switch on near the peak of the opposite polarity. Start with plain peak switching; measure the inrush (current clamp on the transformer's primary) before adding this.
+- There is no inrush resistor in the original oven's transformer path (checked by the owner): the relay switched it straight on.
+
+**Parts:**
+- A random-phase opto-triac driver (MOC3021/MOC3023 type), so the firmware decides the moment of switch-on.
+- A triac rated for the transformer's inrush and an inductive load, with an RC snubber, or a snubberless type. Inductive loads give a steep voltage step when the triac turns off, which can re-trigger it.
+- **Chosen (owner, 2026-10-31): ST BTA40-800B.** Deliberately oversized. Figures from memory of ST's datasheet: **check against it.**
+  - 800 V; 40 A RMS; about 400 A surge for one cycle. The oven draws roughly 5–6 A (about 1.2 kW input, estimated: the rating plate doesn't give it).
+  - Insulated tab (BTA, not BTB): it can go on a grounded heatsink or the chassis without an insulating pad. A large package: check that its leads suit the wiring.
+  - **Heat:** about 1 V on-state drop, so 4–5 W at 5.5 A (continuously at 750 W). Heatsink about 10 K/W or better; it's warm inside the oven. The 40 A rating doesn't lower the loss at the same current.
+  - **Gate:** "B" sensitivity, up to 50 mA trigger current (quadrants 1–3, the ones an opto-triac driver uses). From the MOC302x through **about 470 Ω** from MT2 (not the usual 360 Ω): firing at the 325 V peak then gives about 0.7 A in the first pulse, below the opto's 1 A peak limit, and it still triggers from about 30 V. Plus about 330 Ω–1 kΩ from gate to MT1.
+  - **Latching:** a transformer's current rises slowly, so a short gate pulse could end before the triac latches. Keep the opto's LED on for as long as the magnetron runs (as planned): it re-fires every half-cycle.
+  - **Snubber** across MT1–MT2: 47–100 Ω in series with 47–100 nF X2. It passes about 5–7 mA while the triac is off; harmless for a transformer. A standard (not snubberless) triac turning off an inductive load at the current zero sees the full voltage step, so the snubber is needed.
+  - **MOV** across MT1–MT2 too, in parallel with the snubber: 275 VAC (S14K275 class), clamping well below the 800 V rating.
+  - Switching off at the current zero also removes the turn-off spike the relay made when it broke the transformer current mid-cycle, likely part of today's interference.
+  - Keep the gate and opto wiring short and away from the transformer leads.
+- A zero-cross detector, isolated: an AC-input opto (H11AA1 / LTV-814 type: two LEDs in anti-parallel) fed from the mains through high-value resistors (e.g. 2 × 100 kΩ, 0.5 W each, for creepage and power). Its transistor pulls GPIO16 low except near each zero crossing, so the pulse is centred on the crossing.
+- The door interlocks stay in hardware, in series with the triac's load as with the relay.
+
+**Timing on the ESP32 (done by its hardware, not by `loop()`):** a `loop()` pass can take up to ~80 ms while the display redraws, far too coarse for a 10 ms half-cycle. The timing runs in interrupts:
+1. GPIO16 interrupt on both edges of the zero-cross pulse; the crossing is the middle of the pulse (the detector's own delay cancels out).
+2. When `Outputs` wants the magnetron on, the next crossing starts a one-shot hardware timer (`esp_timer` or `gptimer`) of ~5 ms at 50 Hz (a quarter period, measured from the crossings rather than assumed).
+3. The timer interrupt switches GPIO17 on (the opto's LED). It stays on: with the gate driven continuously the triac keeps conducting every half-cycle. Off = GPIO17 off; the triac stops at the next current zero.
+4. Interlocks stay in `Outputs`: no magnetron without the fan, door closed, and every output off at start-up. **Without zero-cross pulses (detector faulty or missing) the magnetron is not switched on**, and an error is shown and logged; a random-moment start would bring the worst-case inrush back.
+5. Precision of about ±0.5 ms (±9°) is enough; interrupt and timer jitter on the ESP32-S3 is in the tens of µs.
+
+Alternative without firmware timing: a **peak-switching SSR** made for transformer loads (it switches on at the next voltage peak by itself), driven from GPIO17 like a relay. Simpler wiring, but no control over remanence and fewer parts to choose from. Either way, keep the snubber and good supply filtering for the ESP32 (the 5 V module's input fuse and varistor, short ground returns).
 - **Driver:** relay coils need more than a 3.3 V GPIO can give. Options:
   - ULN2003A/ULN2803A: 3.3 V compatible, built-in flyback diodes, off when the input floats. Recommended for a custom relay board.
   - Ready-made modules: choose **active-high (high-level trigger)** opto modules that are verified to switch at 3.3 V. Avoid low-trigger modules: a GPIO driven low during boot would switch them ON.
@@ -167,5 +202,5 @@ The Wi-Fi password is stored encrypted (`Micromat/wifi_creds.*`). The AES key is
 - Which power-board card-edge pad/wire feeds the fan, turntable and lamp (`ORIGINAL_HARDWARE.md`, checklist C)
 - Keep the pot, or set power by encoder/touch? (frees GPIO2)
 - Mic or IMU for popcorn (frees 6/7/21 if IMU)
-- Stop on the ladder, or on its own pin (GPIO16)?
+- ~~Stop on the ladder, or on its own pin (GPIO16)?~~ Stop stays on the ladder; GPIO16 is planned for the zero-cross input (2026-10-31).
 - Panel ribbon pinout: buttons and LEDs (photo or multimeter)
