@@ -29,7 +29,7 @@ Fingerprint `a1a3566e`. Pull request #6.
 - The debug log records the free memory once an hour, so a slow leak shows up.
 
 ### Documentation
-- Plan for switching the magnetron with a triac instead of the relay (`HARDWARE.md`): switched on near the voltage peak, never at the zero crossing, to keep the transformer's inrush low; a zero-cross input on GPIO16 and the timing done by the ESP32's interrupts and timer.
+- Plan for switching the magnetron with a triac instead of the relay (`HARDWARE.md`): switched on near the voltage peak, never at the zero crossing, to keep the transformer's inrush low; a zero-cross input on GPIO16 and the timing done by the ESP32's interrupts and timer. Zero-cross detector candidates (low standby power, knows the half-cycle polarity) from AN-005 on sound-au.com.
 - The original power board's ~4.7 Ω resistor belongs to its own small power supply; there is no resistor in the transformer's path.
 
 ## [1.3.0] – 2026-10-20
