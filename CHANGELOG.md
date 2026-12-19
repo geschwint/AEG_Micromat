@@ -12,7 +12,7 @@ Nothing yet.
 
 ## [1.5.0] – 2026-12-19
 
-Fingerprint `0287e7c7`. Pull request #<n>.
+Fingerprint `0287e7c7`. Pull request #8.
 
 ### Added
 - The magnetron is switched by a triac instead of the power relay, to cut the interference that seems to restart the controller while cooking. With the triac, the magnetron is switched on at the peak of the mains voltage, which keeps the transformer's inrush current low, and switched off at once (the triac stops at the next current zero). The timing comes from a mains zero-cross detector (on GPIO10, see below). Without its pulses the magnetron isn't switched on; the screen shows "Error: no mains sync" with the error beep.
