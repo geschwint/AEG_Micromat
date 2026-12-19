@@ -3,13 +3,21 @@
 #include <Arduino.h>
 
 // --- Outputs ----------------------------------------------------------------
-constexpr uint8_t PIN_MAGNETRON    = 17;  // K1: original power relay via transistor (onboard pull-down)
-// Bench: a single relay card stands in for K1. Set true if that card switches on LOW.
+// Every load is switched by a triac (since 2026-12): a high output turns on a transistor that
+// lights a random-phase opto-triac driver's LED (MOC3021 type); held high, the triac fires
+// every half-cycle.
+constexpr uint8_t PIN_MAGNETRON    = 17;  // magnetron triac (was the K1 relay); onboard pull-down
+// Set true if the magnetron's driver switches on LOW (only the magnetron has this option).
 constexpr bool MAGNETRON_ACTIVE_LOW = false;
-constexpr uint8_t PIN_FAN          = 18;  // K2: VMA400 channel
-constexpr uint8_t PIN_TURNTABLE    = 8;   // K3: VMA400 channel
-constexpr uint8_t PIN_LAMP         = 9;   // K4: VMA400 channel
-constexpr uint8_t PIN_SPARE        = 10;  // K5: VMA400 channel, unused, held OFF
+// How the magnetron is switched (HARDWARE.md, "Magnetron by triac"):
+//  false: switched at once (the old K1 relay).
+//  true:  switched on at the mains voltage peak, timed from the zero-cross input
+//         (zero_cross.h). No valid zero-cross pulses: the magnetron is not switched on
+//         (error on screen).
+constexpr bool MAGNETRON_TRIAC = true;
+constexpr uint8_t PIN_FAN          = 18;  // fan triac (was K2), switched at once
+constexpr uint8_t PIN_TURNTABLE    = 8;   // turntable triac (was K3), switched at once
+constexpr uint8_t PIN_LAMP         = 9;   // lamp triac (was K4), switched at once
 constexpr uint8_t PIN_LED_ROTATE   = 43;  // panel LED "rotation active"
 constexpr uint8_t PIN_LED_MAXPOWER = 44;  // panel LED "max power"
 constexpr uint8_t PIN_BUZZER       = 15;  // via NPN + flyback diode
@@ -21,6 +29,32 @@ constexpr uint8_t PIN_POT    = 2;   // ADC1: power potentiometer
 constexpr uint8_t PIN_ENC_A  = 11;
 constexpr uint8_t PIN_ENC_B  = 12;
 constexpr uint8_t PIN_ENC_SW = 13;  // encoder push, to GND
+
+// Mains zero-cross detector (opto output): one LOW pulse per half-cycle, starting at the
+// crossing (scope 2026-11-07: ~760 us long, sharp edges, both half-cycles alike).
+// On the wire that went to the spare relay K5 (GPIO10; GPIO16 until 2026-12). No external
+// pull-up: the pin's internal one (~45 kOhm) is used. Measured always (console `zc`,
+// service screen); used when MAGNETRON_TRIAC.
+constexpr uint8_t  PIN_ZERO_CROSS  = 10;
+constexpr uint8_t  ZC_ACTIVE_LEVEL = LOW;     // level during the pulse (opto transistor pulls low)
+// Detector delay: the pulse's leading edge comes this long after the real crossing (0 on the
+// scope, within ~50 us; negative if it comes before). Console `zc delay N` tries values.
+constexpr int32_t  ZC_DELAY_US     = 0;
+// Noise filter (2026-12-19: with only the internal pull-up the signal flickered between valid
+// and "no signal"): a pulse shorter than ZC_PULSE_MIN_US is dropped, and a leading edge within
+// ZC_BLANK_US of the last one is ignored. Neither breaks the run of good crossings.
+constexpr uint32_t ZC_PULSE_MIN_US = 200;     // the real pulse is ~760 us
+constexpr uint32_t ZC_BLANK_US     = 8000;    // < ZC_HALF_MIN_US
+constexpr uint32_t ZC_PULSE_MAX_US = 3000;    // longer: rejected (restarts the good run)
+constexpr uint32_t ZC_HALF_MIN_US  = 9000;    // one pulse per half-cycle: 45-55 Hz
+constexpr uint32_t ZC_HALF_MAX_US  = 11100;
+constexpr uint32_t ZC_JITTER_US    = 300;     // a half-period this far off the average is rejected
+constexpr uint8_t  ZC_GOOD_NEEDED  = 8;       // good crossings in a row before the signal is valid
+constexpr uint32_t ZC_LOST_US      = 25000;   // no good crossing this long: signal lost
+// Switch-on at the peak: an alarm interrupt this late (interrupts held off, e.g. by a
+// flash write) doesn't switch on; the next half-cycle tries again. 500 us = 9 degrees.
+constexpr uint32_t ZC_LATE_MAX_US  = 500;
+constexpr uint32_t ZC_WAIT_MS      = 500;     // not switched on this long after the request: error
 
 // Ladder windows in mV, between measured button voltages. Contact resistance
 // varies (worn carbon pads / return wire): first readings Stop 287, Quick start

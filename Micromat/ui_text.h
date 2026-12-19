@@ -124,11 +124,11 @@ enum class Str : uint8_t {
   AboutDisplay,
   AboutTouch,
   AboutClockChip,
-  AboutRelays,
+  AboutLoads,
   AboutMagnetron,
   AboutLvgl,
   AboutCore,
-  OriginalRelay,
+  TriacAtPeak,
   AboutIp,          // the oven's address on the home network (Wi-Fi connected)
   AboutLastIp,      // ... the last one used (Wi-Fi off)
   AboutMac,
@@ -138,6 +138,7 @@ enum class Str : uint8_t {
   EggMelody,
   EggAuthors,
   EggHint,
+  NoMainsSync,
   Count
 };
 

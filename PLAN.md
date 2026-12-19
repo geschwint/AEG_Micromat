@@ -10,7 +10,7 @@ No grill or convection heater.
 
 | Topic | Decision |
 |---|---|
-| Switching | Relays only (no SCRs/triacs). Lamp may use a solid-state relay (undecided). |
+| Switching | Relays for fan, turntable and lamp (lamp may use a solid-state relay, undecided). **Magnetron: planned move from the relay to a triac switched on near the voltage peak** (2026-10-31, against the transformer's inrush; see `HARDWARE.md` "Magnetron by triac"). **After that: fan, turntable and lamp by small triacs** with snubbers and zero-cross opto drivers instead of relays (2026-11-07: less space, silent, no contact wear; no firmware change; see "Lamp, fan and turntable by triac"). |
 | Door switches | The board carrying the door microswitches stays and is reused as-is. |
 | Inputs | Rotary encoder (time), potentiometer (power), original panel buttons on a resistor ladder (Stop, Quick start, Program, Rotate; time-set button dropped → menu) |
 | Indicators | Original panel LEDs: rotation active, max power |
@@ -119,7 +119,7 @@ Notes:
 1. **Bench tests (no mains):** board bring-up, one test sketch per peripheral (below)
 2. **Control logic, simulated:** full state machine with LEDs in place of relays, door switch as a button, logging over serial. **In progress: `Micromat/`.** Verified over serial: fan lead, 60 % duty timing, door pause, start refused with door open, resume, quick start, Done + beeps, 60 s fan run-on. Panel ladder buttons, encoder + push, pot, panel LEDs and the VMA400 relays verified with the real hardware. Bench door switch (GPIO14) and a stand-in magnetron relay card (GPIO17) fitted and verified, as are the new GUI, the menu (encoder + tap) and Quick start resuming a pause without adding time. Still to come: menu contents (defrost, programs, settings)
 3. **Hardware integration:** PSU, relay board, door sense, panel mounting; wiring diagram from the oven
-4. **Staged bring-up in the oven:** lamp/fan/turntable first with magnetron disconnected → short magnetron runs with water load
+4. **Staged bring-up in the oven:** lamp/fan/turntable first with magnetron disconnected → short magnetron runs with water load. **Done with the relays (up to 1.4.0) and again with the triacs (1.5.0, 2026-12-19).** Open: whether the restarts while cooking are gone with the triacs.
 5. **Features:** defrost, clock, presets, popcorn, Wi-Fi
 
 ## Planned test sketches

@@ -23,6 +23,7 @@
 #include <Arduino.h>
 #include "inputs.h"
 #include "oven.h"
+#include "outputs.h"
 #include "door.h"
 #include "buzzer.h"
 #include "clock.h"
@@ -47,7 +48,7 @@ constexpr int16_t MENU_ROW_H = 42;
 
 class App {
 public:
-  void begin(Oven &oven, Door &door, Buzzer &buzzer, Clock &clock, WifiTime &wifi);
+  void begin(Oven &oven, Door &door, Buzzer &buzzer, Clock &clock, WifiTime &wifi, Outputs &outputs);
   void onInput(InputEvent event, int32_t value);
   void update(uint32_t now);
 
@@ -111,6 +112,8 @@ private:
   Buzzer *buzzer_ = nullptr;
   Clock *clock_ = nullptr;
   WifiTime *wifi_ = nullptr;
+  Outputs *outputs_ = nullptr;
+  bool noSyncShown_ = false;  // "no mains sync" error shown for this heating request
 
   Screen screen_ = Screen::Main;
   MenuId menuId_ = MenuId::Root;

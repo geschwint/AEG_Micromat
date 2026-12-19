@@ -15,7 +15,7 @@ To me the choice was easy: remod... no! New electronics and firmware. It's more 
 
 ## Status
 
-**Version 1.4.0 (2026-11-01):** feature-complete on the bench, not yet installed in the oven. Next: take the oven apart for an inventory, then plan the installation (a power supply is already chosen). The panel buttons, encoder, pot, relays, door switch and display are verified. The magnetron relay is a stand-in on the bench. Firmware updates over Wi-Fi are verified. See [PLAN.md](PLAN.md#phases) for the phases.
+**Version 1.5.0 (2026-12-19):** installed in the oven. The magnetron, fan, turntable and lamp are switched by triacs; the magnetron is switched on at the mains voltage peak, timed from a zero-cross detector; all four tested in the oven. Next: check over longer use whether the restarts while cooking are gone. Firmware updates over Wi-Fi are verified. See [PLAN.md](PLAN.md#phases) for the phases.
 
 ## What it does
 

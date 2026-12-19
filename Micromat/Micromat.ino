@@ -11,6 +11,7 @@
 #include <Wire.h>
 #include "config.h"
 #include "outputs.h"
+#include "zero_cross.h"
 #include "buzzer.h"
 #include "door.h"
 #include "oven.h"
@@ -63,6 +64,7 @@ static void pumpDuringUpdate() {
 void setup() {
   crashReportBegin();  // records failed memory allocations (kept across a crash restart)
   outputs.begin();  // first: every output OFF
+  ZeroCross::begin();  // mains zero-cross input (GPIO10) and the timer for switching the magnetron at the peak
   pinMode(PIN_SD_CS, OUTPUT);  // SD card deselected, so it ignores the display's SPI traffic
   digitalWrite(PIN_SD_CS, HIGH);
 
@@ -91,7 +93,7 @@ void setup() {
 
   oven.begin(outputs, buzzer);
   wifiTime.begin(rtcClock);
-  app.begin(oven, door, buzzer, rtcClock, wifiTime);
+  app.begin(oven, door, buzzer, rtcClock, wifiTime, outputs);
   inputs.begin(onInputEvent);
   uiBegin(gfx, app, oven, door, rtcClock, outputs, inputs, wifiTime);  // also sets up the backlight PWM
   firmwareUpdate.setProgressHook(pumpDuringUpdate);
@@ -119,6 +121,7 @@ void loop() {
     outputs.request(OUT_LED_MAXPOWER, false);
   }
   outputs.update(now, door.closed());  // applies interlocks, drives pins
+  ZeroCross::update(now);              // zero-cross signal state to the log
   buzzer.update(now);
   rtcClock.update(now);
   wifiSetup.update(now);               // Wi-Fi setup network + web page, while that screen is open

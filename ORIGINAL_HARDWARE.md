@@ -121,7 +121,7 @@ Marked `ETU_C POWER 7340_7011/03`, label `ASM STR7340726 / PWR7340717101 / 31/03
 | DZ | glass zener | feedback reference |
 | D9 | small part next to IC1 | switcher bypass/clamp [inferred] |
 | top row | 3 × rectifier diodes (1N400x type) | mains rectification |
-| large resistor (yellow-violet-black-gold) | ~4.7 Ω power resistor [inferred from colours] | inrush limiter / fusible resistor in the supply input |
+| large resistor (yellow-violet-black-gold) | ~4.7 Ω power resistor [inferred from colours] | fusible resistor in the input of this board's own small supply (not in the HV transformer's path: there is no resistor there, checked by the owner 2026-10-31) |
 | `.1J63` film capacitor | 0.1 µF 63 V | IC1 bypass [inferred] |
 | TC1 | triac, TO-220 | one of fan / turntable / lamp [measure] |
 | TC3, TC5 | triacs, TO-92 (Z0103/Z0107 class) | the other two loads [measure] |

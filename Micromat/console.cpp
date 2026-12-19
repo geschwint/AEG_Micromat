@@ -6,6 +6,8 @@
 #include "wifi_creds.h"
 #include "eggs.h"
 #include "ui.h"
+#include "zero_cross.h"
+#include "config.h"
 #include <esp_heap_caps.h>
 
 static const char *HELP =
@@ -14,14 +16,29 @@ static const char *HELP =
   "          ssid NAME | pass PASSWORD (Wi-Fi network, password saved encrypted) | forget | wifi (status, sync now)\n"
   "          log (debug log status) | log on | log off (debug log on the SD card)\n"
   "          egg (as the long Rotate press; door open) | egg melody on | egg melody off\n"
-  "          keygen (create the eFuse encryption key, once per chip)";
+  "          keygen (create the eFuse encryption key, once per chip)\n"
+  "          zc (zero-cross signal and switch-on timing) | zc delay N (detector delay in us, not saved)";
+
+static void printZeroCross() {
+  ZcStats s;
+  ZeroCross::stats(s, true);
+  unsigned long hz100 = s.halfPeriodUs ? 50000000UL / s.halfPeriodUs : 0;
+  Log.printf("zc: %s (%s), %lu.%02lu Hz (half-cycle %lu us), pulse %lu us, %lu pulses, %lu good in a row, %lu rejected, "
+             "%lu noise edges ignored, last good %lu us ago, delay %ld us\n",
+             s.valid ? "OK" : "NO SIGNAL", MAGNETRON_TRIAC ? "used: magnetron triac" : "measured only: magnetron relay",
+             hz100 / 100, hz100 % 100, (unsigned long)s.halfPeriodUs, (unsigned long)s.widthUs, (unsigned long)s.pulses,
+             (unsigned long)s.goodRun, (unsigned long)s.bad, (unsigned long)s.noise, (unsigned long)s.sinceLastUs, (long)s.delayUs);
+  Log.printf("    switch-ons %lu: last %ld us after the pulse's leading edge, interrupt %ld us late (max %ld since the last zc), "
+             "%lu skipped as too late\n",
+             (unsigned long)s.fires, (long)s.lastAfterLeadUs, (long)s.lastLateUs, (long)s.maxLateUs, (unsigned long)s.lateSkips);
+}
 
 static void printStatus(Oven &oven, Door &door, Clock &clock, Outputs &outputs) {
   char clk[24] = "--:--:--";
   if (clock.valid()) strftime(clk, sizeof(clk), "%H:%M:%S", &clock.local());
-  Log.printf("[%7lu] STATUS %s | %lu s | %u W | rotate %s | door %s | clock %s\n", millis(),
+  Log.printf("[%7lu] STATUS %s | %lu s | %u W | rotate %s | door %s | clock %s (RTC restored %lu times)\n", millis(),
                 Oven::stateName(oven.state()), (unsigned long)oven.remainingSeconds(), oven.power(),
-                oven.rotate() ? "on" : "off", door.closed() ? "closed" : "OPEN", clk);
+                oven.rotate() ? "on" : "off", door.closed() ? "closed" : "OPEN", clk, (unsigned long)clock.restores());
   Log.printf("          outputs: magnetron %s (req %s), fan %s, turntable %s, lamp %s%s\n",
                 outputs.isOn(OUT_MAGNETRON) ? "ON" : "off", outputs.isRequested(OUT_MAGNETRON) ? "on" : "off",
                 outputs.isOn(OUT_FAN) ? "ON" : "off", outputs.isOn(OUT_TURNTABLE) ? "ON" : "off",
@@ -93,6 +110,11 @@ static void run(const String &cmd, Oven &oven, Door &door, Clock &clock, Outputs
                                    : "keygen: burns a random key into an eFuse block. PERMANENT (one of six key "
                                      "blocks, nothing else changes). Settings -> Wi-Fi -> Network creates it too. "
                                      "To go ahead: keygen YES");
+  } else if (cmd == "zc") {
+    printZeroCross();
+  } else if (cmd.startsWith("zc delay ")) {
+    ZeroCross::setDelayUs(cmd.substring(9).toInt());
+    printZeroCross();
   } else if (cmd == "keygen YES") {
     Log.println(credsCreateKey() ? "keygen: OK, Wi-Fi passwords can now be saved" : "keygen: FAILED");
   }

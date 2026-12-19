@@ -116,11 +116,11 @@ static const char *const ENGLISH[] = {
   "Display",                                    // AboutDisplay
   "Touch",                                      // AboutTouch
   "Clock chip",                                 // AboutClockChip
-  "Relays",                                     // AboutRelays
+  "Loads",                                      // AboutLoads
   "Magnetron",                                  // AboutMagnetron
   "LVGL",                                       // AboutLvgl
   "Arduino core",                               // AboutCore
-  "orig. relay",                                // OriginalRelay
+  "triac, at peak",                             // TriacAtPeak
   "IP address",                                 // AboutIp
   "Last IP",                                    // AboutLastIp
   "MAC",                                        // AboutMac
@@ -129,6 +129,7 @@ static const char *const ENGLISH[] = {
   "End melody",                                 // EggMelody
   "Authors",                                    // EggAuthors
   "Stop: back   Close the door: restart",       // EggHint
+  "Error: no mains sync",                       // NoMainsSync
 };
 
 static const char *const SWEDISH[] = {
@@ -246,11 +247,11 @@ static const char *const SWEDISH[] = {
   "Skärm",                                      // AboutDisplay
   "Pekskärm",                                   // AboutTouch
   "Klockkrets",                                 // AboutClockChip
-  "Reläer",                                     // AboutRelays
+  "Laster",                                     // AboutLoads
   "Magnetron",                                  // AboutMagnetron
   "LVGL",                                       // AboutLvgl
   "Arduino-kärna",                              // AboutCore
-  "orig. relä",                                 // OriginalRelay
+  "triac, vid topp",                            // TriacAtPeak
   "IP-adress",                                  // AboutIp
   "Senaste IP",                                 // AboutLastIp
   "MAC",                                        // AboutMac
@@ -259,6 +260,7 @@ static const char *const SWEDISH[] = {
   "Slutmelodi",                                 // EggMelody
   "Upphovsmän",                                 // EggAuthors
   "Stop: tillbaka   Stäng luckan: omstart",     // EggHint
+  "Fel: ingen nätsynk",                         // NoMainsSync
 };
 
 static const char *const GERMAN[] = {
@@ -376,11 +378,11 @@ static const char *const GERMAN[] = {
   "Display",                                    // AboutDisplay
   "Touch",                                      // AboutTouch
   "Uhrenchip",                                  // AboutClockChip
-  "Relais",                                     // AboutRelays
+  "Lasten",                                     // AboutLoads
   "Magnetron",                                  // AboutMagnetron
   "LVGL",                                       // AboutLvgl
   "Arduino-Core",                               // AboutCore
-  "orig. Relais",                               // OriginalRelay
+  "Triac, Scheitel",                            // TriacAtPeak
   "IP-Adresse",                                 // AboutIp
   "Letzte IP",                                  // AboutLastIp
   "MAC",                                        // AboutMac
@@ -389,6 +391,7 @@ static const char *const GERMAN[] = {
   "Endmelodie",                                 // EggMelody
   "Autoren",                                    // EggAuthors
   "Stop: zurück   Tür zu: Neustart",            // EggHint
+  "Fehler: kein Netzsync",                      // NoMainsSync
 };
 
 static const char *const FRENCH[] = {
@@ -506,11 +509,11 @@ static const char *const FRENCH[] = {
   "Écran",                                      // AboutDisplay
   "Tactile",                                    // AboutTouch
   "Puce horloge",                               // AboutClockChip
-  "Relais",                                     // AboutRelays
+  "Charges",                                    // AboutLoads
   "Magnétron",                                  // AboutMagnetron
   "LVGL",                                       // AboutLvgl
   "Noyau Arduino",                              // AboutCore
-  "relais orig.",                               // OriginalRelay
+  "triac, au pic",                              // TriacAtPeak
   "Adresse IP",                                 // AboutIp
   "Dernière IP",                                // AboutLastIp
   "MAC",                                        // AboutMac
@@ -519,6 +522,7 @@ static const char *const FRENCH[] = {
   "Mélodie de fin",                             // EggMelody
   "Auteurs",                                    // EggAuthors
   "Stop : retour   Fermer : redémarrer",        // EggHint
+  "Erreur : pas de synchro secteur",            // NoMainsSync
 };
 
 static const char *const SPANISH[] = {
@@ -636,11 +640,11 @@ static const char *const SPANISH[] = {
   "Pantalla",                                   // AboutDisplay
   "Táctil",                                     // AboutTouch
   "Chip de reloj",                              // AboutClockChip
-  "Relés",                                      // AboutRelays
+  "Cargas",                                     // AboutLoads
   "Magnetrón",                                  // AboutMagnetron
   "LVGL",                                       // AboutLvgl
   "Núcleo Arduino",                             // AboutCore
-  "relé orig.",                                 // OriginalRelay
+  "triac, en pico",                             // TriacAtPeak
   "Dir. IP",                                    // AboutIp
   "Última IP",                                  // AboutLastIp
   "MAC",                                        // AboutMac
@@ -649,6 +653,7 @@ static const char *const SPANISH[] = {
   "Melodía final",                              // EggMelody
   "Autores",                                    // EggAuthors
   "Stop: atrás   Cerrar puerta: reinicio",      // EggHint
+  "Error: sin sincronía de red",                // NoMainsSync
 };
 
 static_assert(sizeof(ENGLISH) / sizeof(ENGLISH[0]) == (size_t)Str::Count, "ENGLISH table must match Str");
