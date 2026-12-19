@@ -12,6 +12,7 @@
 #include "logo_aeg.h"
 #include "hotspot.h"
 #include "wifi_creds.h"
+#include "zero_cross.h"
 
 static Arduino_GFX *gfx_;
 static App *app_;
@@ -729,8 +730,13 @@ static void refreshService() {
   if (clock_->valid()) strftime(buf, sizeof(buf), "RTC: %Y-%m-%d %H:%M:%S %Z", &clock_->local());
   else snprintf(buf, sizeof(buf), "RTC: not valid");
   setText(serviceLines[5], buf);
-  snprintf(buf, sizeof(buf), "Loop max: %lu us   Heap free: %lu", (unsigned long)loopStats.maxUs(),
-           (unsigned long)ESP.getFreeHeap());
+  ZcStats zc;
+  ZeroCross::stats(zc);
+  char zcText[40];
+  if (zc.valid) snprintf(zcText, sizeof(zcText), "%lu.%02lu Hz, pulse %lu us", 500000UL / zc.halfPeriodUs,
+                         (50000000UL / zc.halfPeriodUs) % 100, (unsigned long)zc.widthUs);
+  else snprintf(zcText, sizeof(zcText), "no signal (%lu rejected)", (unsigned long)zc.bad);
+  snprintf(buf, sizeof(buf), "Loop max %lu us   ZC %s", (unsigned long)loopStats.maxUs(), zcText);
   setText(serviceLines[6], buf);
   snprintf(buf, sizeof(buf), "Fan run-on: %s   Heat last 4 min: %u s", oven_->fanRunningOn() ? "yes" : "no",
            oven_->recentHeatSeconds());

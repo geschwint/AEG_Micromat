@@ -10,6 +10,34 @@ Sections per version: **Added** (new features), **Changed** (behaviour that work
 
 Nothing yet.
 
+## [1.5.0] – 2026-12-19
+
+Fingerprint `0287e7c7`. Pull request #<n>.
+
+### Added
+- The magnetron is switched by a triac instead of the power relay, to cut the interference that seems to restart the controller while cooking. With the triac, the magnetron is switched on at the peak of the mains voltage, which keeps the transformer's inrush current low, and switched off at once (the triac stops at the next current zero). The timing comes from a mains zero-cross detector (on GPIO10, see below). Without its pulses the magnetron isn't switched on; the screen shows "Error: no mains sync" with the error beep.
+- The zero-cross signal is shown on the service screen (mains frequency and pulse width, instead of the free memory) and by the console command `zc` (signal, rejected pulses, switch-on timing); `zc delay N` tries a detector delay.
+
+### Changed
+- The fan, turntable and lamp are switched by triacs too, instead of relays: silent, and no contacts to wear out. They switch on as before; only the magnetron waits for the voltage peak.
+- The zero-cross detector is connected to the wire that went to the spare relay (GPIO10), and the controller's own pull-up on that pin is used. With that weak pull-up the signal flickered between valid and "no signal" on the service screen, so short glitches and extra edges right after a pulse are now ignored instead of restarting the check. The log records the signal's state shortly after start-up, and once a minute while it keeps dropping out.
+- The log records each touch on the screen, and when a touch or button wakes the oven with the door left open (the lamp comes on again), so a lamp that seems to come on late can be explained.
+- About shows "Loads: Triacs" and "Magnetron: triac, at peak" instead of the relay board.
+- The log shows the level of the magnetron's control pin (GPIO17) when the magnetron is switched on and off, so a broken wire to the triac board can be told apart from a firmware fault.
+
+### Fixed
+- The clock could go blank (--:--) after the door was opened while heating, and stayed blank until it was set by hand or the next daily time sync. The spark at the door switches made the clock chip report that its time may be wrong. Now the controller writes the right time back at once from its own count and logs it, and with automatic time on it syncs over Wi-Fi right away. A clock chip that doesn't answer for up to 2 s is bridged too. The console's `s` shows how often the clock was restored.
+
+### Documentation
+- Tested in the oven (2026-12-19): the magnetron, fan, turntable and lamp all run through the triacs, and the magnetron is switched on 5.00–5.01 ms after the crossing, at the voltage peak. The first magnetron test failed because of a bad cable between the controller and the triac board, which is now re-soldered. The log's pin read-back showed the controller's pin was high.
+- The door detector's smoothing capacitor must be 47 µF (`HARDWARE.md`, "Door sense"). With the 10 µF fitted at first, the door input pulsed at 100 Hz and "door open" (and with it the lamp) came late.
+- The fan motor needs a snubber across its triac, or the triac is re-triggered at turn-off and the fan keeps running.
+- Plan for switching the magnetron with a triac instead of the relay (`HARDWARE.md`): switched on near the voltage peak, never at the zero crossing, to keep the transformer's inrush low; a zero-cross input on GPIO16 and the timing done by the ESP32's interrupts and timer. The chosen triac (BTA40-800B) with its gate resistor, snubber and MOV. Zero-cross detector candidates (low standby power, knows the half-cycle polarity) from AN-005 on sound-au.com.
+- The original power board's ~4.7 Ω resistor belongs to its own small power supply; there is no resistor in the transformer's path.
+- The zero-cross detector as built, from the scope: one pulse per half-cycle, starting at the zero crossing, about 0.76 ms long. The firmware uses its leading edge.
+- Plan for after the magnetron triac (`HARDWARE.md`): replace the relays for the lamp, fan and turntable with small triacs with snubbers, each through an opto driver. They are quieter and smaller, and they don't wear out. There is no firmware change.
+- Opening the door while heating causes a spark at the door switches (`HARDWARE.md`, "Door sense"). A snubber across a door interlock switch is not recommended, because it would carry current with the door open. An RC across the transformer primary is recommended instead, and later the triac could be turned off just before the interlocks open.
+
 ## [1.4.0] – 2026-11-01
 
 Fingerprint `49063ac8`. Pull request #7.
@@ -27,10 +55,6 @@ Fingerprint `a1a3566e`. Pull request #6.
 
 ### Added
 - The debug log records the free memory once an hour, so a slow leak shows up.
-
-### Documentation
-- Plan for switching the magnetron with a triac instead of the relay (`HARDWARE.md`): switched on near the voltage peak, never at the zero crossing, to keep the transformer's inrush low; a zero-cross input on GPIO16 and the timing done by the ESP32's interrupts and timer. Zero-cross detector candidates (low standby power, knows the half-cycle polarity) from AN-005 on sound-au.com.
-- The original power board's ~4.7 Ω resistor belongs to its own small power supply; there is no resistor in the transformer's path.
 
 ## [1.3.0] – 2026-10-20
 

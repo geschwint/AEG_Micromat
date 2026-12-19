@@ -38,6 +38,10 @@ void WifiTime::cancel() {
 void WifiTime::update(uint32_t now) {
   if (wifiSetup.active() || firmwareUpdate.active()) return;  // those screens own the radio
   if (phase_ == Phase::Idle) {
+    if (clock_ && clock_->takeSyncRequest() && enabled()) {  // the RTC lost its time: correct it now
+      Log.printf("[%7lu] wifi: RTC lost its time, syncing now\n", now);
+      nextTry_ = now;
+    }
     if (!enabled() || (int32_t)(now - nextTry_) < 0) return;
     char pass[WIFI_PASS_MAX + 1];
     if (!credsPassword(pass, sizeof(pass))) {

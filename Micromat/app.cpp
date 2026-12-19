@@ -26,7 +26,7 @@ static const Str ABOUT_ROWS[] = {
   Str::AboutOven,     Str::AboutOvenModel,
   Str::AboutType,     Str::AboutENr,    Str::AboutSerial,  Str::AboutBoard,     Str::AboutModel,
   Str::AboutChip,     Str::AboutCpu,    Str::AboutFlash,   Str::AboutPsram,     Str::AboutDisplay,
-  Str::AboutTouch,    Str::AboutClockChip, Str::AboutRelays, Str::AboutMagnetron, Str::AboutLvgl,
+  Str::AboutTouch,    Str::AboutClockChip, Str::AboutLoads, Str::AboutMagnetron, Str::AboutLvgl,
   Str::AboutCore,
 };
 static const Str SETTINGS_ROWS[] = { Str::Clock, Str::Brightness, Str::DimLevel, Str::DimDelay, Str::Sound,
@@ -210,8 +210,8 @@ static void aboutValue(Str row, char *buf, size_t len) {
     case Str::AboutDisplay:   snprintf(buf, len, "%s", DISPLAY_INFO); break;
     case Str::AboutTouch:     snprintf(buf, len, "%s", TOUCH_CHIP); break;
     case Str::AboutClockChip: snprintf(buf, len, "%s", RTC_CHIP); break;
-    case Str::AboutRelays:    snprintf(buf, len, "%s", RELAY_BOARD); break;
-    case Str::AboutMagnetron: snprintf(buf, len, "%s", tr(Str::OriginalRelay)); break;
+    case Str::AboutLoads:    snprintf(buf, len, "%s", LOAD_SWITCHES); break;
+    case Str::AboutMagnetron: snprintf(buf, len, "%s", tr(Str::TriacAtPeak)); break;
     case Str::AboutLvgl:
       snprintf(buf, len, "%d.%d.%d", LVGL_VERSION_MAJOR, LVGL_VERSION_MINOR, LVGL_VERSION_PATCH);
       break;
@@ -343,7 +343,8 @@ void App::editInfo(char *buf, size_t len) const {
 }
 
 // --- Basics -----------------------------------------------------------------------------
-void App::begin(Oven &oven, Door &door, Buzzer &buzzer, Clock &clock, WifiTime &wifi) {
+void App::begin(Oven &oven, Door &door, Buzzer &buzzer, Clock &clock, WifiTime &wifi, Outputs &outputs) {
+  outputs_ = &outputs;
   oven_ = &oven;
   door_ = &door;
   buzzer_ = &buzzer;
@@ -361,6 +362,7 @@ void App::use() {
   if (dimmed_) Log.printf("[%7lu] display awake\n", lastUse_);
   dimmed_ = false;
   if (doorSleep_) {  // woken with the door still open: the lamp comes on again
+    Log.printf("[%7lu] woken with the door open: lamp on again\n", lastUse_);
     doorSleep_ = false;
     oven_->setLampSleep(false);
   }
@@ -896,6 +898,7 @@ void App::update(uint32_t now) {
     if (t.pressed && !touchDown_) {
       touchDown_ = true;
       bool wakeOnly = dimmed_ || splash_;  // a touch only ends the splash / wakes
+      Log.printf("[%7lu] TOUCH %d,%d%s\n", now, t.x, t.y, wakeOnly ? " (wakes only)" : "");
       powerViewOn_ = false;
       splash_ = false;
       use();
@@ -903,6 +906,17 @@ void App::update(uint32_t now) {
     } else if (!t.pressed) {
       touchDown_ = false;
     }
+  }
+
+  // Triac: heating wanted but the magnetron can't be switched on (no zero-cross pulses).
+  if (outputs_->magnetronNoSync() && !noSyncShown_) {
+    noSyncShown_ = true;
+    splash_ = false;
+    use();
+    showToast(Str::NoMainsSync, 4000);
+    buzzer_->error();
+  } else if (!outputs_->magnetronNoSync()) {
+    noSyncShown_ = false;
   }
 
   // The splash ends after SPLASH_MS (or earlier on any input or change below).

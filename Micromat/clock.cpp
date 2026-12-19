@@ -1,5 +1,6 @@
 #include "clock.h"
 #include "config.h"
+#include "debug_log.h"
 #include <Wire.h>
 
 static constexpr uint8_t RTC_ADDR = 0x51;
@@ -7,6 +8,8 @@ static constexpr uint8_t REG_CONTROL_1 = 0x00;
 static constexpr uint8_t REG_SECONDS = 0x04;  // bit 7 = OS (oscillator stopped)
 static constexpr uint8_t CTRL1_STOP = 0x20;
 static constexpr uint32_t READ_INTERVAL_MS = 250;
+static constexpr uint8_t BAD_READS_MAX = 8;  // 2 s of failed or garbled reads: time not valid
+static constexpr uint32_t RESTORE_GAP_MS = 60000;
 
 static uint8_t bcd2bin(uint8_t v) { return (v >> 4) * 10 + (v & 0x0F); }
 static uint8_t bin2bcd(uint8_t v) { return ((v / 10) << 4) | (v % 10); }
@@ -49,29 +52,80 @@ void Clock::begin() {
   update(millis() + READ_INTERVAL_MS);
 }
 
+void Clock::setLocal(time_t epoch) { localtime_r(&epoch, &local_); }
+
+// Interference (seen 2026-11-03 and -07: the door opened while the magnetron was on) can
+// make the RTC set its oscillator-stopped flag, or garble an I2C read. Until 1.5.0 the time
+// then stayed "not valid" (--:--) until the next daily NTP sync. Now the board carries on
+// with its own count from the last good reading: a few bad reads are bridged, and a set
+// flag is cleared by writing that time back (logged), then NTP is asked to correct it.
 void Clock::update(uint32_t now) {
   if (now - lastRead_ < READ_INTERVAL_MS) return;
   lastRead_ = now;
 
   uint8_t r[7];  // seconds, minutes, hours, days, weekdays, months, years
-  if (!rtcRead(REG_SECONDS, r, sizeof(r))) {
-    valid_ = false;
-    return;
-  }
   struct tm utc = {};
-  utc.tm_sec = bcd2bin(r[0] & 0x7F);
-  utc.tm_min = bcd2bin(r[1] & 0x7F);
-  utc.tm_hour = bcd2bin(r[2] & 0x3F);
-  utc.tm_mday = bcd2bin(r[3] & 0x3F);
-  utc.tm_mon = bcd2bin(r[5] & 0x1F) - 1;
-  utc.tm_year = bcd2bin(r[6]) + 100;
-  if (utc.tm_mon < 0 || utc.tm_mon > 11) {  // garbage from the RTC
-    valid_ = false;
+  bool readOk = rtcRead(REG_SECONDS, r, sizeof(r));
+  if (readOk) {
+    utc.tm_sec = bcd2bin(r[0] & 0x7F);
+    utc.tm_min = bcd2bin(r[1] & 0x7F);
+    utc.tm_hour = bcd2bin(r[2] & 0x3F);
+    utc.tm_mday = bcd2bin(r[3] & 0x3F);
+    utc.tm_mon = bcd2bin(r[5] & 0x1F) - 1;
+    utc.tm_year = bcd2bin(r[6]) + 100;
+    readOk = utc.tm_mon >= 0 && utc.tm_mon <= 11 && utc.tm_mday >= 1 && utc.tm_hour <= 23 && utc.tm_min <= 59 &&
+             utc.tm_sec <= 59;  // otherwise garbage
+  }
+  if (!readOk) {
+    if (badReads_ < BAD_READS_MAX) badReads_++;
+    if (valid_ && badReads_ < BAD_READS_MAX) {
+      setLocal(estimate(now));  // bridge it with the board's own count
+    } else if (valid_) {
+      valid_ = false;
+      Log.printf("[%7lu] RTC: no valid answer for %lu ms, time not valid\n", now,
+                 (unsigned long)(BAD_READS_MAX * READ_INTERVAL_MS));
+    }
     return;
   }
+  badReads_ = 0;
   time_t epoch = utcToEpoch(utc);
-  localtime_r(&epoch, &local_);
-  valid_ = !(r[0] & 0x80);
+
+  if (r[0] & 0x80) {  // oscillator-stopped flag: the RTC's time may be wrong
+    // Not again within a minute of the last restore: then the oscillator really stops.
+    if (haveGood_ && (restores_ == 0 || now - lastRestoreAt_ > RESTORE_GAP_MS)) {
+      time_t t = estimate(now);
+      struct tm fix;
+      gmtime_r(&t, &fix);
+      bool ok = writeUtc(fix);  // also clears the flag
+      if (!lostLogged_ || ok)
+        Log.printf("[%7lu] RTC: oscillator-stopped flag set (interference?); it read %02d:%02d:%02d UTC, "
+                   "%s %02d:%02d:%02d UTC from the board's own count\n",
+                   now, utc.tm_hour, utc.tm_min, utc.tm_sec, ok ? "restored to" : "could NOT restore", fix.tm_hour,
+                   fix.tm_min, fix.tm_sec);
+      syncRequest_ = true;
+      if (ok) {
+        restores_++;
+        lastRestoreAt_ = now;
+        lostLogged_ = false;
+        goodEpoch_ = t;
+        goodAt_ = now;
+        setLocal(t);
+        valid_ = true;
+        return;
+      }
+      lostLogged_ = true;
+    }
+    if (valid_) Log.printf("[%7lu] RTC: time not valid\n", now);
+    valid_ = false;
+    setLocal(epoch);
+    return;
+  }
+  haveGood_ = true;
+  goodEpoch_ = epoch;
+  goodAt_ = now;
+  lostLogged_ = false;
+  setLocal(epoch);
+  valid_ = true;
 }
 
 // Same command format as Test_RTC, so Test_RTC/set_rtc_time.ps1 works here too.

@@ -36,16 +36,16 @@ Header also has: 3V3, 5V, VBAT, GND (×2+).
 
 | GPIO | Function | Direction | Notes |
 |---|---|---|---|
-| 17 | K1 magnetron relay | out | onboard pull-down keeps it OFF at boot |
-| 18 | K2 fan relay | out | add 10 kΩ pull-down at driver input |
-| 8 | K3 turntable relay | out | add 10 kΩ pull-down |
-| 9 | K4 lamp relay / SSR | out | add 10 kΩ pull-down |
-| 10 | K5 spare relay | out | add 10 kΩ pull-down |
+| 17 | Magnetron triac (was K1 relay) | out | onboard pull-down keeps it OFF at boot; switched on at the voltage peak |
+| 18 | Fan triac (was K2 relay) | out | high = on (transistor → opto driver) |
+| 8 | Turntable triac (was K3 relay) | out | high = on |
+| 9 | Lamp triac (was K4 relay) | out | high = on |
+| 10 | Mains zero-cross input (on the old K5 spare relay wire, since 2026-12) | in | opto pulls LOW < 1 ms at each crossing; **no external pull-up: the internal one (~45 kΩ) is used**; see "Magnetron by triac" |
 | 11 | Encoder A | in | pull-up + RC filter |
 | 12 | Encoder B | in | pull-up + RC filter |
 | 13 | Encoder push | in | pull-up |
 | 4 | Panel buttons (resistor ladder) | analog | ADC1, see below |
-| 16 | Mains zero-cross input (planned, for the magnetron triac) | in | from an AC-input opto, onboard pull-up; see "Magnetron by triac". Was reserved for a dedicated Stop button; Stop stays on the ladder |
+| 16 | Free (was the planned zero-cross input until 2026-12) | — | Stop stays on the ladder |
 | 14 | Door sense | in | from opto or dry contact, pull-up |
 | 15 | Buzzer | out | LEDC PWM → transistor |
 | 2 | Power pot | analog | ADC1 |
@@ -54,7 +54,7 @@ Header also has: 3V3, 5V, VBAT, GND (×2+).
 | 6, 7, 21 | I2S mic SCK / WS / SD | — | optional (popcorn); SD in on 21 (has pull-up) |
 | 47, 48 | I2C: RTC (+ expander) | — | shared bus |
 
-Free after this: none on the header (16 goes to the zero-cross input once the magnetron triac is built). Extra buttons or outputs → I2C expander (PCF8574 / MCP23017) on 47/48.
+Free after this: GPIO16 (the zero-cross input went to GPIO10, the spare relay's wire, when the triacs were fitted in 2026-12). Extra buttons or outputs → I2C expander (PCF8574 / MCP23017) on 47/48.
 
 ### Panel buttons: resistor ladder on GPIO4
 
@@ -104,8 +104,9 @@ The original panel buttons are reused: Stop, Quick start, Program, Rotate. The t
   - (Rejected: SparkFun Qwiic Quad Relay. Relays hold their state through an ESP32 reset, the fan interlock would depend on I2C, and relay noise could lock up the shared I2C bus. It's also a retired product.)
 - **K2 fan, K3 turntable:** small motors (~20–30 W); any 10 A relay.
 - **K4 lamp:** relay or SSR. A zero-cross SSR is fine for an incandescent lamp; an SSR's snubber leakage can make an LED lamp glow.
+- **Done (2026-12):** the magnetron, fan, turntable and lamp are all switched by triacs now, each with a random-phase opto driver lit through a transistor from a 3.3 V high (tested dry by the owner). The relays above are history. See "Lamp, fan and turntable by triac".
 
-### Magnetron by triac (planned, replaces the K1 relay)
+### Magnetron by triac (fitted 2026-12, replaces the K1 relay)
 
 Why: the controller restarts while cooking, mostly within seconds of the magnetron switching on (the debug log, October 2026). The likely cause is the transformer's inrush current and the relay's switching spike disturbing the ESP32's supply. The owner is drawing a triac stage to replace K1.
 
@@ -128,8 +129,8 @@ Why: the controller restarts while cooking, mostly within seconds of the magnetr
   - **MOV** across MT1–MT2 too, in parallel with the snubber: 275 VAC (S14K275 class), clamping well below the 800 V rating.
   - Switching off at the current zero also removes the turn-off spike the relay made when it broke the transformer current mid-cycle, likely part of today's interference.
   - Keep the gate and opto wiring short and away from the transformer leads.
-- A zero-cross detector, isolated by an opto, on GPIO16. Candidates from Rod Elliott's [AN-005 "Zero-crossing detectors"](https://sound-au.com/appnotes/an005.htm) (2026-11-01; circuits not copied here, see the page):
-  - **What matters is not speed.** At the peak the voltage hardly changes: 0.5 ms off still gives cos 9° = 98.8 % of the peak, 1 ms off 95 %. A detector's constant delay (opto, threshold) is measured once and calibrated into the gate delay, and timing both edges of the pulse (its middle = the crossing) cancels the threshold error, so a wide pulse (0.5–1 ms) is fine as long as it is centred.
+- A zero-cross detector, isolated by an opto, on GPIO10 (planned on GPIO16; wired to the spare relay's GPIO10 when fitted, 2026-12). Candidates from Rod Elliott's [AN-005 "Zero-crossing detectors"](https://sound-au.com/appnotes/an005.htm) (2026-11-01; circuits not copied here, see the page):
+  - **What matters is not speed.** At the peak the voltage hardly changes: 0.5 ms off still gives cos 9° = 98.8 % of the peak, 1 ms off 95 %. A detector's constant delay (opto, threshold) is measured once and calibrated into the gate delay, and timing both edges of the pulse (its middle = the crossing) cancels the threshold error, so a wide pulse (0.5–1 ms) is fine as long as it is centred. (The detector built turned out not to be centred: its pulse starts at the crossing, so the firmware uses the leading edge; see below.)
   - **Standby power:** the detector runs whenever the oven is plugged in, inside a closed box. AN-005 fig. 7 (bridge + opto, the classic) burns 0.3–0.8 W continuously and its LED is on 90 % of the time: avoid.
   - **Polarity:** for the remanence refinement above, the firmware must know which half-cycle is starting. A bridge or an AC-input opto (H11AA1 / LTV-814: two LEDs in anti-parallel) gives identical pulses at both crossings and loses that. A half-wave detector, or a second opto on one half-cycle only, keeps it.
   - **First to try: AN-005 fig. 8** (half-wave, storage capacitor, EL817/LTV817 opto): simple, common parts, very low standby power, pulse about 0.5–1 ms. Its 10 µF electrolytic needs about 200 ms to start (no matter) and is the part with the shortest life in a warm oven: 105 °C type. **Check on the bench** whether it pulses at every crossing or one per period (that's how polarity is read); this is inferred from the page, not tested.
@@ -140,11 +141,22 @@ Why: the controller restarts while cooking, mostly within seconds of the magnetr
 - The door interlocks stay in hardware, in series with the triac's load as with the relay.
 
 **Timing on the ESP32 (done by its hardware, not by `loop()`):** a `loop()` pass can take up to ~80 ms while the display redraws, far too coarse for a 10 ms half-cycle. The timing runs in interrupts:
-1. GPIO16 interrupt on both edges of the zero-cross pulse, time-stamped; the crossing is the middle of the pulse (the detector's threshold error cancels out; a remaining constant delay is a calibration value). With a polarity-aware detector the interrupt also notes which half-cycle starts.
+1. GPIO10 interrupt on both edges of the zero-cross pulse, time-stamped; the crossing is the edge that matches the real crossing (for the detector built: the leading edge; the trailing edge only gives the width), and a remaining constant delay is a calibration value. With a polarity-aware detector the interrupt also notes which half-cycle starts.
 2. When `Outputs` wants the magnetron on, the next crossing starts a one-shot hardware timer (`esp_timer` or `gptimer`) of ~5 ms at 50 Hz (a quarter period, measured from the crossings rather than assumed).
 3. The timer interrupt switches GPIO17 on (the opto's LED). It stays on: with the gate driven continuously the triac keeps conducting every half-cycle. Off = GPIO17 off; the triac stops at the next current zero.
 4. Interlocks stay in `Outputs`: no magnetron without the fan, door closed, and every output off at start-up. **Without valid zero-cross pulses (missing, or the period outside 18–22 ms, i.e. 50 Hz ± 10 %) the magnetron is not switched on**, and an error is shown and logged; a random-moment start would bring the worst-case inrush back.
 5. Precision of about ±0.5 ms (±9°) is enough; interrupt and timer jitter on the ESP32-S3 is in the tens of µs.
+
+**Implemented in firmware 1.5.0** (`Micromat/zero_cross.*`, `MAGNETRON_TRIAC` in `config.h`, on since the triac was fitted in 2026-12; the signal is measured either way):
+- **The detector built (AN-005 fig. 8 type), on the scope 2026-11-07:** one LOW pulse per half-cycle, at both crossings alike (no polarity), 762.9 µs wide, about 3.16 V high and close to 0 V low, sharp edges. **The pulse starts at the zero crossing** (within ~50 µs, the photo's resolution) and ends when the mains is back at about 75 V, so it is not centred: its middle is ~380 µs late, and the trailing edge depends on the opto's threshold and the mains voltage. Hence the leading edge is the reference and `ZC_DELAY_US` = 0.
+- The detector is expected to give **one pulse per half-cycle**, active LOW (`ZC_ACTIVE_LEVEL`), 200 µs–3 ms wide. **Noise filter** (added 2026-12-19, when the signal on GPIO10 with only the internal pull-up flickered between valid and "no signal"): a leading edge within 8 ms of the last pulse's is ignored and a pulse under 200 µs is dropped; these count as noise and don't restart the run of good crossings. If it still drops out, an external pull-up (4.7–10 kΩ to 3.3 V) at the pin gives sharper edges. A pulse counts if the time since the last one is 9.0–11.1 ms and within 300 µs of the running average; 8 in a row make the signal valid, 25 ms without one loses it.
+- Timestamps and the switch-on alarm both use one 1 MHz `gptimer`. The switch-on is planned at the leading edge + half the average half-cycle − `ZC_DELAY_US` (the detector's delay: 0, measured).
+- An alarm more than 500 µs late (interrupts held off by a flash write) doesn't switch on; the next half-cycle tries again.
+- No switch-on within 500 ms of the request: "Error: no mains sync" on screen and in the log; the cook timer runs on without heating. A signal lost while the magnetron is on only gets logged (the gate stays driven).
+- The switch-on and switch-off log lines include GPIO17's output register and its read-back level ("output high, reads high"). Output high but reading low means something pulls the pin down. Both high while the triac board's input stays at 0 V means a broken wire.
+- **Verified in the oven 2026-12-19:** the magnetron runs through the triac, switched on 5.00–5.01 ms after the leading edge, with the interrupt 4–15 µs late. The first try failed on a bad cable between GPIO17 and the triac board, now re-soldered. Once, the zero-cross signal was lost for a moment ~2.5 s after a switch-on and then came back. Keep an eye on the `zc:` log lines.
+- Console `zc`: frequency, pulse width, rejected pulses, and for each switch-on how long after the leading edge it came and how late the interrupt was; `zc delay N` tries another detector delay (not saved). Service screen: frequency and pulse width.
+- **To calibrate:** scope the mains (through an isolated probe or a small transformer) and GPIO10; the leading edge's offset from the real crossing is `ZC_DELAY_US`. Then, with `MAGNETRON_TRIAC = true`, GPIO17 should rise at the voltage peak.
 
 Alternative without firmware timing: a **peak-switching SSR** made for transformer loads (it switches on at the next voltage peak by itself), driven from GPIO17 like a relay. Simpler wiring, but no control over remanence and fewer parts to choose from. Either way, keep the snubber and good supply filtering for the ESP32 (the 5 V module's input fuse and varistor, short ground returns).
 - **Driver:** relay coils need more than a 3.3 V GPIO can give. Options:
@@ -152,8 +164,39 @@ Alternative without firmware timing: a **peak-switching SSR** made for transform
   - Ready-made modules: choose **active-high (high-level trigger)** opto modules that are verified to switch at 3.3 V. Avoid low-trigger modules: a GPIO driven low during boot would switch them ON.
 - Add a 10 kΩ pull-down on every relay driver input (except GPIO17, which has one).
 
+### Lamp, fan and turntable by triac (fitted 2026-12)
+
+**Decided in principle (owner, 2026-11-07); do it once the magnetron triac works.** Replace the VMA400 relays K2 (fan), K3 (turntable) and K4 (lamp) with small triacs, each with a snubber, each driven through an opto-triac driver. Why: the relays take space, click, and their contacts wear out. The original oven's power board switched its loads with triacs too (`ORIGINAL_HARDWARE.md`).
+
+**No firmware change.** The GPIOs (18 fan, 8 turntable, 9 lamp) stay, and stay active-high: a high output lights the opto's LED, as it energised the relay. `Outputs`, the interlocks and the all-off at start-up are unchanged, and so is the rule that the fan is on before the magnetron.
+- Check before switching over that every output is still active-high (only the magnetron has an active-low option, `MAGNETRON_ACTIVE_LOW`). Keep the 10 kΩ pull-downs on the driver inputs, so a floating pin during boot leaves the load off.
+- The opto's LED takes 5–15 mA (by type). From a 3.3 V GPIO through about 150–220 Ω that is possible, but a transistor or a ULN2003A channel per opto keeps the load off the ESP32.
+
+**Parts (figures from memory: check against the datasheets):**
+- **Opto driver:** a **zero-cross** type (MOC3041/3043/3063 class) is fine here, unlike the magnetron. These small loads have no transformer that saturates, and switching on at zero voltage gives the least interference.
+- **Triac:** a small 600 V triac in TO-220 with an insulated tab, around 4–8 A (BTA06-600 / BT136-600 class). The loads are well under 1 A, so less than 1 W is lost in each and no heatsink is needed. A sensitive-gate or snubberless type ("logic level", "T" or "SW" suffix) suits an opto driver.
+- **Snubber** across each triac: about 100 Ω in series with 10–47 nF X2. The fan and turntable motors are inductive, and without a snubber the voltage step at turn-off can switch the triac on again. A MOV (275 VAC) across each is cheap extra protection.
+- **Holding and latching current:** small loads may draw less than a triac needs to keep conducting. Keeping the opto's LED on for as long as the load runs (as the firmware already does) re-fires it every half-cycle.
+- **Load currents to measure** before choosing parts:
+  - The **turntable** synchronous motor is the smallest load (a few watts, ~20 mA). A snubber passes a few mA while the triac is off, which may make a small synchronous motor hum or creep. Use a small capacitor (10 nF) or a snubberless triac there.
+  - The **fan** (~20–30 W) is the one load where switching matters for safety. A triac that fails usually fails shorted, which here means the fan always runs: the safe direction.
+  - For the **lamp**, an incandescent bulb is no problem. An LED replacement can glow from the snubber's leakage, as noted for K4.
+- **Isolation and layout** as for the magnetron stage: the opto across the isolation barrier, at least 5 mm creepage, no copper under it. Mains tracks are sized for the load, with a fuse in the supply as today.
+
+**Order:**
+1. The magnetron triac.
+2. Check whether the restarts while cooking are gone.
+3. These three triacs, which can all go on one small board in place of the VMA400 module.
+
+**As built (owner, 2026-12):** fitted together with the magnetron triac rather than after it, and with **random-phase** opto drivers (like the magnetron's), not zero-cross ones. Each is lit through a transistor from a 3.3 V high and stays lit while the load runs, so the triac fires early in every half-cycle; only the first switch-on lands at a random point of the sine wave. The spare channel K5 is gone and its wire (GPIO10) carries the zero-cross signal.
+
 ### Door sense
 - The MCU only *reads* the door. Interlock wiring stays original.
+- **As built: a mains detector (opto) on GPIO14, low when the door is open.** Its smoothing capacitor must be large enough to keep the opto on through the zero crossings: **47 µF** (the first board). The triac board first had 10 µF (2026-12-19): the output then pulsed at 100 Hz (a meter read ~390 mV with the door open), every short high pulse restarted the firmware's 30 ms debounce, and "door open" came late, once even flickering back to "closed" after 200 ms. Check GPIO14 with a scope after any change: a steady low with the door open.
+- **Opening the door while heating causes interference** (log, 2026-11-03 and 2026-11-07). The door switches break the transformer's full primary current, and its magnetising energy arcs across the contacts. Twice this made the RTC set its oscillator-stopped flag, so the clock showed --:--. On 2026-11-03 the controller also restarted. Since 1.5.0 the firmware restores the clock itself (`clock.cpp`), but the spark is still there. To make it smaller:
+  - **No snubber across a door interlock switch** (owner's idea, 2026-11-08, not recommended). The RC would carry current with the door open, and a capacitor that fails shorted would bypass the interlock. The monitor switch, which shorts the mains if the interlock fails, must not get one either. The interlock chain stays as original (`PLAN.md`).
+  - **Instead, an RC across the transformer primary,** after the interlock chain, as close to the transformer as possible. About 100 Ω (2 W) in series with 100–220 nF X2 (275 VAC), or the snubber and MOV planned for the triac stage. It takes the energy the transformer gives back when any contact opens, door switch or relay. With the door shut it only adds 7–14 mA idle current.
+  - **With the triac,** the door-sense switch could also be made to open slightly **before** the interlock switches (latch timing on the switch bracket). The firmware would then turn the triac off first, and the triac stops at the next current zero, within 10 ms, so the interlocks open without current. That needs the turn-off to act on the first edge, without the 30 ms debounce: to do when the triac is in.
 - Preferred: a spare / extra low-voltage microswitch contact on the retained switch board, to GND with pull-up.
 - Alternative: AC-input optocoupler (H11AA1 / LTV-814) sensing mains after the interlock chain, with suitable series resistors (≥ 2 × 0.5 W, rated for 230 V).
 
