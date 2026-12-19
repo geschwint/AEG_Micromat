@@ -39,7 +39,7 @@ Fingerprint `0287e7c7`. Pull request #8.
 - Opening the door while heating causes a spark at the door switches (`HARDWARE.md`, "Door sense"). A snubber across a door interlock switch is not recommended, because it would carry current with the door open. An RC across the transformer primary is recommended instead, and later the triac could be turned off just before the interlocks open.
 
 ### Documentation added after the release (same firmware `0287e7c7`)
-- Every change now starts with a GitHub issue: the issue first, then a branch named after it, and a pull request that closes it (`README.md`, "Versions and releases"). Issue #9, pull request #<n>.
+- Every change now starts with a GitHub issue: the issue first, then a branch named after it, and a pull request that closes it (`README.md`, "Versions and releases"). Issue #9, pull request #10.
 
 ## [1.4.0] – 2026-11-01
 
