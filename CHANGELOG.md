@@ -2,7 +2,7 @@
 
 All notable changes to the Micromat controller, newest first. Versions follow `major.minor.build` (see [README.md](README.md#versions-and-releases)): a bug fix bumps the build, a feature the minor, a major rework the major. Each released version has a branch `releases/<version>`; the latest one is kept at the tip of `master` (documentation-only changes after a release move it forward and are listed under that version). The fingerprint is the build the oven shows in Menu → About, as installed when the version was released.
 
-Sections per version: **Added** (new features), **Changed** (behaviour that works differently), **Fixed** (bugs), **Documentation** (no firmware change).
+Sections per version: **Added** (new features), **Changed** (behaviour that works differently), **Fixed** (bugs), **Documentation** (no firmware change). From 2026-12-19 every change has a GitHub issue, named next to its pull request (issues and pull requests share one numbering).
 
 > **Pull request numbers:** the repository was republished on 2026-10-12, before it went public. Pull requests **#1–#8 up to and including version 1.0.2** (also the "(#n)" in those commit messages) were in the earlier repository and don't exist here; the commits and their messages are all kept. Numbering here starts again at #1: in the 1.0.2 section a pull request in this repository is written "new #n"; from the next version on, every number refers to this repository.
 
@@ -37,6 +37,9 @@ Fingerprint `0287e7c7`. Pull request #8.
 - The zero-cross detector as built, from the scope: one pulse per half-cycle, starting at the zero crossing, about 0.76 ms long. The firmware uses its leading edge.
 - Plan for after the magnetron triac (`HARDWARE.md`): replace the relays for the lamp, fan and turntable with small triacs with snubbers, each through an opto driver. They are quieter and smaller, and they don't wear out. There is no firmware change.
 - Opening the door while heating causes a spark at the door switches (`HARDWARE.md`, "Door sense"). A snubber across a door interlock switch is not recommended, because it would carry current with the door open. An RC across the transformer primary is recommended instead, and later the triac could be turned off just before the interlocks open.
+
+### Documentation added after the release (same firmware `0287e7c7`)
+- Every change now starts with a GitHub issue: the issue first, then a branch named after it, and a pull request that closes it (`README.md`, "Versions and releases"). Issue #9, pull request #10.
 
 ## [1.4.0] – 2026-11-01
 
