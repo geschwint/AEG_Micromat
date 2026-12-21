@@ -8,7 +8,8 @@ Sections per version: **Added** (new features), **Changed** (behaviour that work
 
 ## [Unreleased]
 
-Nothing yet.
+### Documentation
+- A user manual: [MANUAL.md](MANUAL.md), with a printable copy, [MANUAL.pdf](MANUAL.pdf). It explains cooking, the screen, the programs and favourites, the settings, Wi-Fi and the automatic clock, firmware updates, the sounds and what to do when something doesn't work, with a short appendix for the technician. It describes firmware 1.6.0 (with the 300 W and 200 W steps). Issue #13, pull request #15.
 
 ## [1.6.0] – 2026-12-21
 

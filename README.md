@@ -2,6 +2,8 @@
 
 A replacement controller for an **AEG Micromat 143E/U** microwave oven (type C71A000V, ELC 03). The original control board (a PIC microcontroller with a relay and triacs) failed: only Quick start and Stop still responded. This project replaces it with an ESP32-S3 board with a 2" touch display. It drives the oven's relays and reads the original panel buttons, a rotary encoder and a power knob. The high-voltage section (transformer, capacitor, diode, magnetron) and the door safety switches stay original.
 
+**Using the oven:** see the [user manual](MANUAL.md) ([printable PDF](MANUAL.pdf)).
+
 > ⚠️ **Safety.** A microwave oven contains lethal voltages, and the high-voltage capacitor can stay charged after unplugging. Microwave radiation is dangerous. The door interlock switches stay in the mains path exactly as original; the software only *reads* the door. Never run the magnetron with an empty cavity (test with a cup of water). The safety principles are in [PLAN.md](PLAN.md#safety-principles).
 
 ## Why
@@ -51,7 +53,9 @@ Pin map, wiring notes and parts list: [HARDWARE.md](HARDWARE.md).
 | `Micromat/` | The controller firmware (main sketch) |
 | `Test_*/` | Small sketches used to bring up each part: display, touch, LVGL, inputs, relays, buzzer, RTC |
 | `Multitask_LAB/` | Early non-blocking multitasking example (Arduino UNO R4) |
+| `MANUAL.md`, `MANUAL.pdf` | The user manual: how to use the oven with this controller (the PDF is the printable copy) |
 | `tools/build.ps1` | Builds the firmware and saves a stamped image (see below) |
+| `tools/make_manual.ps1` | Makes `MANUAL.pdf` from `MANUAL.md` (PowerShell 7 and Microsoft Edge; nothing to install) |
 | `tools/make_logo.ps1` | Turns the logo image into `Micromat/logo_aeg.h` for the splash and sleep screens (run with Windows PowerShell 5.1) |
 | `config/lv_conf.h` | Copy of the LVGL configuration (see "Setting up") |
 | `PLAN.md` | Decisions, safety principles, architecture, screens, phases |
