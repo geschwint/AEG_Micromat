@@ -12,10 +12,13 @@ Nothing yet.
 
 ## [1.6.0] – 2026-12-21
 
-Fingerprint `(set at the final build)`. Issue #12, pull request #14.
+Fingerprint `539e4672`. Issue #12, pull request #14.
 
 ### Added
 - Two more power steps, 300 W and 200 W, between 350 and 150 W, for gentler cooking and reheating. The knob now has twelve steps: 750, 700, 600, 500, 450, 350, 300, 250, 200, 150, 80 W and 0 W (timer). The knob's travel is shared evenly between them, so the existing steps sit a little closer together than before. Favourites and programs keep their power.
+
+### Documentation added after the release (same firmware 539e4672)
+- A user manual: [MANUAL.md](MANUAL.md), with a printable copy, [MANUAL.pdf](MANUAL.pdf). It explains cooking, the screen, the programs and favourites, the settings, Wi-Fi and the automatic clock, firmware updates, the sounds and what to do when something doesn't work, with a short appendix for the technician. It describes firmware 1.6.0 (with the 300 W and 200 W steps). Issue #13, pull request #15.
 
 ## [1.5.0] – 2026-12-19
 
