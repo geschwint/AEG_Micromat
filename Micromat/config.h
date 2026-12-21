@@ -56,6 +56,17 @@ constexpr uint32_t ZC_LOST_US      = 25000;   // no good crossing this long: sig
 constexpr uint32_t ZC_LATE_MAX_US  = 500;
 constexpr uint32_t ZC_WAIT_MS      = 500;     // not switched on this long after the request: error
 
+// Popcorn probe (issue #11, imu.*): the board's QMI8658 accelerometer as a knock sensor.
+// A knock = the comb-filtered signal above IMU_KNOCK_RATIO x the background and above
+// IMU_KNOCK_MIN_MG; one event per IMU_KNOCK_DEAD_MS. Starting values, to tune from the log.
+// The comb filter's delay is 1-3 periods of IMU_HUM_HZ (the mains), at most the dead time.
+constexpr uint8_t  IMU_ADDR          = 0x6B;
+constexpr float    IMU_HUM_HZ        = 50.0f;
+constexpr float    IMU_KNOCK_RATIO   = 4.0f;
+constexpr float    IMU_KNOCK_MIN_MG  = 5.0f;
+constexpr uint32_t IMU_KNOCK_DEAD_MS = 80;
+constexpr uint32_t IMU_SUMMARY_MS    = 5000;    // a summary line this often while watching
+
 // Ladder windows in mV, between measured button voltages. Contact resistance
 // varies (worn carbon pads / return wire): first readings Stop 287, Quick start
 // 809, Program 1574, Rotate 2268; later Stop 375-562, Quick start 890-1017,

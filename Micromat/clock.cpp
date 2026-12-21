@@ -1,6 +1,7 @@
 #include "clock.h"
 #include "config.h"
 #include "debug_log.h"
+#include "i2c_bus.h"
 #include <Wire.h>
 
 static constexpr uint8_t RTC_ADDR = 0x51;
@@ -15,6 +16,7 @@ static uint8_t bcd2bin(uint8_t v) { return (v >> 4) * 10 + (v & 0x0F); }
 static uint8_t bin2bcd(uint8_t v) { return ((v / 10) << 4) | (v % 10); }
 
 static bool rtcRead(uint8_t reg, uint8_t *buf, uint8_t len) {
+  I2cLock lock;  // the whole transaction, reads included (i2c_bus.h)
   Wire.beginTransmission(RTC_ADDR);
   Wire.write(reg);
   if (Wire.endTransmission(false) != 0) return false;
@@ -24,6 +26,7 @@ static bool rtcRead(uint8_t reg, uint8_t *buf, uint8_t len) {
 }
 
 static bool rtcWrite(uint8_t reg, const uint8_t *buf, uint8_t len) {
+  I2cLock lock;
   Wire.beginTransmission(RTC_ADDR);
   Wire.write(reg);
   Wire.write(buf, len);

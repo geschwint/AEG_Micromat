@@ -10,6 +10,13 @@ Sections per version: **Added** (new features), **Changed** (behaviour that work
 
 Nothing yet.
 
+## [1.7.0] – 2026-12-21
+
+Fingerprint `9a2288de`. Issue #11, pull request #16.
+
+### Added
+- A test sensor for a future popcorn program: the controller board's motion sensor listens for the knocks of popping corn while the oven heats, and writes them to the log. It changes nothing in cooking yet. The console commands `imu` and `imu watch on|off` show what it measures. The filter that removes the hum of the transformer and motors is locked to the mains frequency. The sensor shares its connection with the touch screen and the clock chip, so each read now has that connection to itself; without that the readings got mixed up (seen in the first test).
+
 ## [1.6.0] – 2026-12-21
 
 Fingerprint `539e4672`. Issue #12, pull request #14.

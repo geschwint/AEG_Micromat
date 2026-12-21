@@ -7,6 +7,7 @@
 #include "eggs.h"
 #include "ui.h"
 #include "zero_cross.h"
+#include "imu.h"
 #include "config.h"
 #include <esp_heap_caps.h>
 
@@ -17,7 +18,8 @@ static const char *HELP =
   "          log (debug log status) | log on | log off (debug log on the SD card)\n"
   "          egg (as the long Rotate press; door open) | egg melody on | egg melody off\n"
   "          keygen (create the eFuse encryption key, once per chip)\n"
-  "          zc (zero-cross signal and switch-on timing) | zc delay N (detector delay in us, not saved)";
+  "          zc (zero-cross signal and switch-on timing) | zc delay N (detector delay in us, not saved)\n"
+  "          imu (popcorn probe: knock sensor status) | imu watch on | imu watch off (log knocks without cooking)";
 
 static void printZeroCross() {
   ZcStats s;
@@ -115,6 +117,17 @@ static void run(const String &cmd, Oven &oven, Door &door, Clock &clock, Outputs
   } else if (cmd.startsWith("zc delay ")) {
     ZeroCross::setDelayUs(cmd.substring(9).toInt());
     printZeroCross();
+  } else if (cmd == "imu") {
+    ImuStats s;
+    Imu::stats(s, true);
+    Log.printf("imu: %s, %.2f Hz (over %.0f s), comb %u x 20 ms = %.2f samples, background %.1f mg, "
+               "peak %.1f mg since the last `imu`, |a| %.0f mg, %lu samples, %lu knocks, %lu overflows, %lu errors\n",
+               s.ok ? "ok" : "NOT FOUND", s.rateHz, s.rateWindowS, s.combPeriods, s.combSamples, s.backgroundMg,
+               s.peakMg, s.meanAbsMg, (unsigned long)s.samples, (unsigned long)s.knocks, (unsigned long)s.overflows,
+               (unsigned long)s.readErrors);
+  } else if (cmd == "imu watch on" || cmd == "imu watch off") {
+    Imu::setConsoleWatch(cmd.endsWith("on"));
+    Log.printf("imu: knocks logged %s\n", cmd.endsWith("on") ? "also without cooking" : "only while cooking");
   } else if (cmd == "keygen YES") {
     Log.println(credsCreateKey() ? "keygen: OK, Wi-Fi passwords can now be saved" : "keygen: FAILED");
   }

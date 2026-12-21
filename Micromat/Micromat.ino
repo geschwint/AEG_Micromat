@@ -12,6 +12,7 @@
 #include "config.h"
 #include "outputs.h"
 #include "zero_cross.h"
+#include "imu.h"
 #include "buzzer.h"
 #include "door.h"
 #include "oven.h"
@@ -87,6 +88,7 @@ void setup() {
 
   bool touchOk = touchBegin(Wire, PIN_I2C_SDA, PIN_I2C_SCL, SCREEN_W, SCREEN_H);  // also starts Wire
   rtcClock.begin();
+  Imu::begin();  // popcorn probe: knock sensing in its own task (needs Wire)
   Log.begin(rtcClock);  // debug log on the SD card, if on in Settings (after the display: shared SPI bus)
   Log.printf("touch %s, RTC %s, door %s\n", touchOk ? "ok" : "FAILED", rtcClock.valid() ? "ok" : "not valid",
                 door.simulated() ? "simulated" : "sensor");
@@ -122,6 +124,7 @@ void loop() {
   }
   outputs.update(now, door.closed());  // applies interlocks, drives pins
   ZeroCross::update(now);              // zero-cross signal state to the log
+  Imu::update(now, oven.state() == OvenState::Cooking);  // popcorn probe: knocks to the log while cooking
   buzzer.update(now);
   rtcClock.update(now);
   wifiSetup.update(now);               // Wi-Fi setup network + web page, while that screen is open

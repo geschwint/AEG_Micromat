@@ -1,4 +1,5 @@
 #include "touch_cst816.h"
+#include "i2c_bus.h"  // Micromat only: the bus is shared with the IMU task (Test_LVGL's copy has no lock)
 
 #define TOUCH_ADDR        0x15
 #define REG_GESTURE       0x01
@@ -24,6 +25,7 @@ static float calX[4] = { 0, 1, 0, 0 };
 static float calY[4] = { 0, 0, 1, 0 };
 
 static bool readRegs(uint8_t reg, uint8_t *buf, uint8_t len) {
+  I2cLock lock;  // the whole transaction, reads included (i2c_bus.h)
   bus->beginTransmission(TOUCH_ADDR);
   bus->write(reg);
   if (bus->endTransmission(false) != 0) return false;
@@ -33,6 +35,7 @@ static bool readRegs(uint8_t reg, uint8_t *buf, uint8_t len) {
 }
 
 static bool writeReg(uint8_t reg, uint8_t val) {
+  I2cLock lock;
   bus->beginTransmission(TOUCH_ADDR);
   bus->write(reg);
   bus->write(val);
@@ -90,7 +93,10 @@ bool touchBegin(TwoWire &wire, int sda, int scl, int16_t screenW, int16_t screen
   bus = &wire;
   scrW = screenW;
   scrH = screenH;
-  bus->begin(sda, scl, 400000);
+  {
+    I2cLock lock;
+    bus->begin(sda, scl, 400000);
+  }
   fitCalibration(DEFAULT_CAL_RAW);
   // Keep the controller awake so polling never gets NACKs.
   return writeReg(REG_DIS_AUTOSLEEP, 0x01);
