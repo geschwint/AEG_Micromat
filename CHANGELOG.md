@@ -10,6 +10,13 @@ Sections per version: **Added** (new features), **Changed** (behaviour that work
 
 Nothing yet.
 
+## [1.6.0] – 2026-12-21
+
+Fingerprint `(set at the final build)`. Issue #12, pull request #14.
+
+### Added
+- Two more power steps, 300 W and 200 W, between 350 and 150 W, for gentler cooking and reheating. The knob now has twelve steps: 750, 700, 600, 500, 450, 350, 300, 250, 200, 150, 80 W and 0 W (timer). The knob's travel is shared evenly between them, so the existing steps sit a little closer together than before. Favourites and programs keep their power.
+
 ## [1.5.0] – 2026-12-19
 
 Fingerprint `0287e7c7`. Pull request #8.
