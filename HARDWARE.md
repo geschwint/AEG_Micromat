@@ -205,7 +205,7 @@ Alternative without firmware timing: a **peak-switching SSR** made for transform
 - **Rotary encoder:** EC11 bare or KY-040 module. A KY-040 has 10 kΩ pull-ups to its "+" pin, so power it from **3V3, not 5V**. Add 10 nF to GND on A/B for debounce.
 - **Buttons:** original panel buttons on the resistor ladder (see pin map). Need: how the panel is wired (one wire per button + common, or a scanned matrix?).
 - **LEDs (verified):** panel LEDs on GPIO43 (rotation enabled) and GPIO44 (max power, 750 W) with series resistors. GPIO43 may flicker during the boot log (harmless).
-- **Power pot:** 10 kΩ linear between 3V3 and GND, wiper to GPIO2, 100 nF at the pin. The ESP32 ADC is non-linear near the ends, which is fine for 5–10 power steps.
+- **Power pot:** 10 kΩ linear between 3V3 and GND, wiper to GPIO2, 100 nF at the pin. The ESP32 ADC is non-linear near the ends, which is fine for the 12 power steps (bands of ~260 mV).
 
 ### Sound (decided, tested)
 - Buzzer on GPIO15 through an NPN transistor with base resistor, flyback diode across the buzzer. Loudest around 2.5–3 kHz. Drive it with an LEDC tone at **2700 Hz**; "done" signal = 3 × 200 ms beeps (`Test_Buzzer`).

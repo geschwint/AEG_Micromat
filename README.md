@@ -19,7 +19,7 @@ To me the choice was easy: remod... no! New electronics and firmware. It's more 
 
 ## What it does
 
-- **Cooking:** set the time with the encoder (it speeds up when turned fast; Quick start starts, the encoder push never does) and the power with the knob in the original oven's steps: 750, 700, 600, 500, 450, 350, 250, 150, 80 W, or 0 W = kitchen timer. Turning the knob shows the watts in large digits for a moment. Stop pauses, then clears. Quick start adds 30 s. Rotate switches the turntable.
+- **Cooking:** set the time with the encoder (it speeds up when turned fast; Quick start starts, the encoder push never does) and the power with the knob in the original oven's steps plus 300 and 200 W: 750, 700, 600, 500, 450, 350, 300, 250, 200, 150, 80 W, or 0 W = kitchen timer. Turning the knob shows the watts in large digits for a moment. Stop pauses, then clears. Quick start adds 30 s. Rotate switches the turntable.
 - **Safety in software as well:** the magnetron only runs with the door closed and the fan running. All relays are off at power-up, on reset and when the door opens. A watchdog restarts the controller, with everything off, if the software hangs. The fan keeps cooling for 5 minutes after heavy use.
 - **Display:** a 5-second start-up splash with the AEG logo, the oven model and the firmware version; then a large clock when idle, and the remaining time while cooking. It dims after a while to a sleep screen with the red AEG logo and the clock, and the panel LEDs turn off with it.
 - **Menu** (Program button, or tap):

@@ -56,7 +56,7 @@ Notes:
 ## Software architecture
 
 - **State machine:** `IDLE → SETTING → COOKING ⇄ PAUSED (door opened / Stop) → DONE → IDLE`, with `COOLDOWN` (fan only) after cooking.
-- **Power levels:** a magnetron can only be on or off, so power is set by duty cycle over a slow period (24 s). This keeps relay switching to a few times per minute. **Levels in watts, as the original oven's manual: 750/700/600/500/450/350/250/150/80/0 W** (decided 2026-10-11); the on-share is watts / 750, e.g. 450 W = 14.4 s on / 9.6 s off. **0 W = timer only** (as on the original oven): it counts down and beeps, with no relays on. Power is shown in watts everywhere; no percentages.
+- **Power levels:** a magnetron can only be on or off, so power is set by duty cycle over a slow period (24 s). This keeps relay switching to a few times per minute. **Levels in watts, as the original oven's manual: 750/700/600/500/450/350/250/150/80/0 W** (decided 2026-10-11), **plus 300 and 200 W** (added 2026-12-21, issue #12, for gentler cooking); the on-share is watts / 750, e.g. 450 W = 14.4 s on / 9.6 s off. **0 W = timer only** (as on the original oven): it counts down and beeps, with no relays on. Power is shown in watts everywhere; no percentages.
 - **Output layer:** one module owns all relay pins and enforces interlocks: magnetron only if door closed and fan on; everything OFF on door open (except lamp).
 - **Non-blocking:** all tasks run on `millis()` timing (same pattern as `Multitask_LAB`); UI rendering (LVGL) doesn't block control logic. Could use a separate FreeRTOS task for control on the S3.
 - **UI:** LVGL screens: main (time/power/start), menu (defrost, presets, settings), clock.

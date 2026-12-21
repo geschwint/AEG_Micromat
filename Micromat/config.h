@@ -111,9 +111,9 @@ constexpr bool SIMULATE_DOOR = false;
 
 // --- Cooking ------------------------------------------------------------------
 constexpr uint32_t MAX_COOK_SECONDS = 9 * 3600 + 59 * 60 + 59;  // 9:59:59 (one-digit hour)
-// Watts, as the original oven's knob (manual), highest first. 0 W = timer
-// only: counts down and beeps, no relays at all.
-constexpr uint16_t POWER_LEVELS[] = { 750, 700, 600, 500, 450, 350, 250, 150, 80, 0 };
+// Watts, highest first: the original oven's steps (manual) plus 300 and 200 W
+// (issue #12). 0 W = timer only: counts down and beeps, no relays at all.
+constexpr uint16_t POWER_LEVELS[] = { 750, 700, 600, 500, 450, 350, 300, 250, 200, 150, 80, 0 };
 constexpr uint8_t NUM_POWER_LEVELS = sizeof(POWER_LEVELS) / sizeof(POWER_LEVELS[0]);
 constexpr uint16_t MAX_POWER_W = POWER_LEVELS[0];
 // Magnetron power is on/off only: watts / MAX_POWER_W = share of this period with the magnetron on.
