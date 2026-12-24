@@ -16,8 +16,9 @@ public:
   void melody(const Note *notes, uint8_t count);  // `notes` must stay valid (static)
   void click();                             // key feedback (off if Settings: key clicks off)
   void error() { beep(1, 600, 0); }         // action refused
-  void done();                              // cooking finished: three 1 s beeps, or the melody egg (full volume)
+  void done();                              // cooking finished: a carol, the melody egg or three 1 s beeps (full volume)
   void playEndMelody();                     // the melody egg's tune (also as a preview; full volume)
+  void playCarol();                         // a random Christmas carol (Settings: Christmas feeling; full volume)
   void update(uint32_t now);
 
 private:

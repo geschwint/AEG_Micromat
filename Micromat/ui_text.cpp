@@ -130,6 +130,7 @@ static const char *const ENGLISH[] = {
   "Authors",                                    // EggAuthors
   "Stop: back   Close the door: restart",       // EggHint
   "Error: no mains sync",                       // NoMainsSync
+  "Christmas feeling",                          // ChristmasFeeling
 };
 
 static const char *const SWEDISH[] = {
@@ -261,6 +262,7 @@ static const char *const SWEDISH[] = {
   "Upphovsmän",                                 // EggAuthors
   "Stop: tillbaka   Stäng luckan: omstart",     // EggHint
   "Fel: ingen nätsynk",                         // NoMainsSync
+  "Julstämning",                                // ChristmasFeeling
 };
 
 static const char *const GERMAN[] = {
@@ -392,6 +394,7 @@ static const char *const GERMAN[] = {
   "Autoren",                                    // EggAuthors
   "Stop: zurück   Tür zu: Neustart",            // EggHint
   "Fehler: kein Netzsync",                      // NoMainsSync
+  "Weihnachtsmusik",                            // ChristmasFeeling
 };
 
 static const char *const FRENCH[] = {
@@ -523,6 +526,7 @@ static const char *const FRENCH[] = {
   "Auteurs",                                    // EggAuthors
   "Stop : retour   Fermer : redémarrer",        // EggHint
   "Erreur : pas de synchro secteur",            // NoMainsSync
+  "Esprit de Noël",                             // ChristmasFeeling
 };
 
 static const char *const SPANISH[] = {
@@ -654,6 +658,7 @@ static const char *const SPANISH[] = {
   "Autores",                                    // EggAuthors
   "Stop: atrás   Cerrar puerta: reinicio",      // EggHint
   "Error: sin sincronía de red",                // NoMainsSync
+  "Espíritu navideño",                          // ChristmasFeeling
 };
 
 static_assert(sizeof(ENGLISH) / sizeof(ENGLISH[0]) == (size_t)Str::Count, "ENGLISH table must match Str");

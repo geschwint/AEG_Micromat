@@ -7,7 +7,7 @@
 Settings settings;
 
 static const char *const NAMESPACE = "micromat";
-static const char *const SETTINGS_KEY = "s3";
+static const char *const SETTINGS_KEY = "s4";
 
 // Favourites before "s3" held the power in percent (100/80/60/40/20/0).
 struct FavouritePct {
@@ -24,6 +24,38 @@ static void carryFavourites(Settings &s, const FavouritePct (&old)[NUM_FAVOURITE
   }
 }
 
+// Layout of "s3" (no Christmas carols). Kept in flash after the carry-over,
+// so firmware rolled back to an older version still finds it.
+static const char *const OLD_KEY_S3 = "s3";
+struct SettingsV3 {
+  uint8_t brightness, dimLevel, dimDelay, volume;
+  bool keyClicks;
+  Language language;
+  bool autoTime;
+  bool wifiOn;
+  Favourite favourites[NUM_FAVOURITES];
+  uint16_t defrostGrams;
+  bool debugLog;
+};
+
+static bool migrateV3(Preferences &prefs, Settings &s) {
+  SettingsV3 v;
+  if (prefs.getBytesLength(OLD_KEY_S3) != sizeof(v) || prefs.getBytes(OLD_KEY_S3, &v, sizeof(v)) != sizeof(v)) {
+    return false;
+  }
+  s.brightness = v.brightness;
+  s.dimLevel = v.dimLevel;
+  s.dimDelay = v.dimDelay;
+  s.volume = v.volume;
+  s.keyClicks = v.keyClicks;
+  s.language = v.language;
+  s.autoTime = v.autoTime;
+  s.wifiOn = v.wifiOn;
+  for (uint8_t i = 0; i < NUM_FAVOURITES; i++) s.favourites[i] = v.favourites[i];
+  s.defrostGrams = v.defrostGrams;
+  s.debugLog = v.debugLog;
+  return true;
+}
 // Layout of "s2" (power in percent, no debug log). Kept in flash after the
 // carry-over, so firmware rolled back to an older version still finds it.
 static const char *const OLD_KEY_S2 = "s2";
@@ -114,7 +146,7 @@ void loadSettings() {
     validate(s);
     settings = s;
     Log.println("settings: loaded");
-  } else if (migrateV2(prefs, s) || migrateV1(prefs, s)) {
+  } else if (migrateV3(prefs, s) || migrateV2(prefs, s) || migrateV1(prefs, s)) {
     validate(s);
     settings = s;
     prefs.putBytes(SETTINGS_KEY, &settings, sizeof(settings));

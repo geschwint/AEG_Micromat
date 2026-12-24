@@ -10,6 +10,13 @@ Sections per version: **Added** (new features), **Changed** (behaviour that work
 
 Nothing yet.
 
+## [1.7.0] – 2026-12-24
+
+Fingerprint `10471a30`. Issue #19, pull request #20.
+
+### Added
+- **Christmas feeling** (Settings → Sound): when cooking has finished, the oven plays a short Christmas carol instead of the three beeps: Jingle Bells, We Wish You a Merry Christmas, Deck the Halls or O Tannenbaum, picked at random and never the same one twice in a row. Turning it on plays one as a sample. It wins over the end-melody easter egg, which plays again when Christmas feeling is turned off. Your settings and favourites are carried over to the new firmware.
+
 ## [1.6.0] – 2026-12-21
 
 Fingerprint `539e4672`. Issue #12, pull request #14.

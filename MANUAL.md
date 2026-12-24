@@ -1,6 +1,6 @@
 # AEG Micromat 143 – User manual
 
-**For the new controller, firmware 1.6 and later.**
+**For the new controller, firmware 1.7 and later.**
 
 This manual explains how to use the microwave oven with its new controller: cooking, the programs, the settings, and what to do when something doesn't work. The oven's own parts (the cavity, the door, the magnetron and its high-voltage parts) are unchanged. Only the control panel's "brain" is new.
 
@@ -97,7 +97,7 @@ The turntable is on when you switch the oven on (the Rotate light is lit). Press
 
 ### When the time is up
 
-- The oven beeps **three times** (always at full volume) and shows a large green **End**.
+- The oven beeps **three times** (always at full volume) and shows a large green **End**. With **Christmas feeling** on (Settings → Sound), it plays a short Christmas carol instead.
 - After 10 seconds the clock comes back, with a small "End" below it until you press Stop, open the door or set a new time.
 - **The fan may keep running for up to 5 minutes.** It does that after heavy use (at least 3 of the last 4 minutes heating) to cool the oven. You can open the door and use the oven as normal meanwhile.
 
@@ -195,6 +195,7 @@ Menu → **Settings**. Choosing a value saves it at once; the oven keeps it when
 | **Dim after** | 30 s, 1, 2, 5, 10 min, Never | 2 min |
 | **Sound** → Key clicks | On / Off: a short click for each key | On |
 | **Sound** → Volume | Low, Medium, High | High |
+| **Sound** → Christmas feeling | On / Off: a short Christmas carol instead of the three beeps when cooking has finished. Turning it on plays one as a sample. | Off |
 | **Language** | English, Svenska, Deutsch, Français, Español | English |
 | **Wi-Fi** | On / Off, Network, Forget network (see [section 7](#7-wi-fi-and-the-automatic-clock)) | Off |
 | **Debug log** | For finding faults (see the [appendix](#11-appendix-for-the-technician)) | Off |
@@ -261,6 +262,7 @@ Tips:
 | One longer beep (0.6 s) | Not possible right now: for example Quick start with the door open, the time knob pushed on the main screen, Program pressed while cooking, or an empty favourite. |
 | Two short beeps + "Turn the food" | Halfway through a defrost. |
 | Three long beeps (1 s each) | Cooking has finished. Always at full volume. |
+| A Christmas carol | Cooking has finished, with Settings → Sound → Christmas feeling on: one of Jingle Bells, We Wish You a Merry Christmas, Deck the Halls or O Tannenbaum, picked at random (never the same one twice in a row). Always at full volume. |
 
 ## 10. Troubleshooting
 

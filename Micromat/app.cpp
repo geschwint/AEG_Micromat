@@ -32,7 +32,8 @@ static const Str ABOUT_ROWS[] = {
 static const Str SETTINGS_ROWS[] = { Str::Clock, Str::Brightness, Str::DimLevel, Str::DimDelay, Str::Sound,
                                      Str::Language, Str::Wifi, Str::DebugLog, Str::FirmwareUpdate };
 static const Str CLOCK_ROWS[] = { Str::SetTime, Str::AutoTime };
-static const Str SOUND_ROWS[] = { Str::KeyClicks, Str::Volume };
+static const Str SOUND_ROWS[] = { Str::KeyClicks, Str::Volume, Str::ChristmasFeeling };
+static const MenuId SOUND_SUBS[] = { MenuId::KeyClicks, MenuId::Volume, MenuId::Christmas };  // one per SOUND_ROWS row
 static const Str WIFI_ROWS[] = { Str::Wifi, Str::Network, Str::ForgetNetwork };
 static const Str DEBUG_LOG_ROWS[] = { Str::Logging, Str::DownloadLogs };
 // Easter eggs (eggs.h): lasting eggs show On/Off, momentary ones start when selected.
@@ -66,8 +67,9 @@ static const MenuInfo MENUS[] = {
   { Str::AutoTime, MenuId::Clock, 1 },                             // AutoTime
   { Str::Wifi, MenuId::Wifi, 0 },                                  // WifiOn
   { Str::Logging, MenuId::DebugLog, 0 },                           // DebugLogOn
+  { Str::ChristmasFeeling, MenuId::Sound, 2 },                     // Christmas
 };
-static_assert(sizeof(MENUS) / sizeof(MENUS[0]) == (size_t)MenuId::DebugLogOn + 1, "MENUS must match MenuId");
+static_assert(sizeof(MENUS) / sizeof(MENUS[0]) == (size_t)MenuId::Christmas + 1, "MENUS must match MenuId");
 
 static bool isChoice(MenuId id) { return id >= MenuId::Brightness; }
 
@@ -108,6 +110,7 @@ uint8_t App::choiceCurrent(MenuId id) const {
     case MenuId::AutoTime:   return settings.autoTime ? 0 : 1;
     case MenuId::WifiOn:     return settings.wifiOn ? 0 : 1;
     case MenuId::DebugLogOn: return settings.debugLog ? 0 : 1;
+    case MenuId::Christmas:  return settings.christmas ? 0 : 1;
     default:                 return 0;
   }
 }
@@ -130,7 +133,7 @@ void App::choiceLabel(MenuId id, uint8_t i, char *buf, size_t len) const {
       break;
     }
     case MenuId::Language: snprintf(buf, len, "%s", languageName(i)); break;
-    default: snprintf(buf, len, "%s", tr(i == 0 ? Str::On : Str::Off)); break;  // KeyClicks, AutoTime, WifiOn, DebugLogOn
+    default: snprintf(buf, len, "%s", tr(i == 0 ? Str::On : Str::Off)); break;  // KeyClicks, AutoTime, WifiOn, DebugLogOn, Christmas
   }
 }
 
@@ -160,6 +163,10 @@ void App::choiceApply(MenuId id, uint8_t i) {
         buzzer_->error();
         showToast(Str::NoSdCard, 4000);
       }
+      break;
+    case MenuId::Christmas:  // not a standard sound setting: the melody egg stays (it plays again when this is off)
+      settings.christmas = i == 0;
+      if (settings.christmas) buzzer_->playCarol();  // a preview
       break;
     default: break;
   }
@@ -284,7 +291,7 @@ void App::menuRow(uint8_t i, char *label, size_t labelLen, char *value, size_t v
       break;
     case MenuId::Sound: {
       snprintf(label, labelLen, "%s", tr(SOUND_ROWS[i]));
-      MenuId sub = i == 0 ? MenuId::KeyClicks : MenuId::Volume;
+      MenuId sub = SOUND_SUBS[i];
       choiceLabel(sub, choiceCurrent(sub), value, valueLen);
       break;
     }
@@ -557,7 +564,7 @@ void App::menuSelect() {
       else openMenu(MenuId::AutoTime, choiceCurrent(MenuId::AutoTime));
       break;
     case MenuId::Sound: {
-      MenuId sub = i == 0 ? MenuId::KeyClicks : MenuId::Volume;
+      MenuId sub = SOUND_SUBS[i];
       openMenu(sub, choiceCurrent(sub));
       break;
     }
