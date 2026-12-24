@@ -37,6 +37,7 @@ struct Settings {
   Favourite favourites[NUM_FAVOURITES];
   uint16_t defrostGrams = 500;  // last weight used, the next defrost starts from it
   bool debugLog = false;   // copy the log to the SD card (debug_log.h)
+  bool christmas = false;  // done signal: a random Christmas carol (buzzer.cpp; issue #19)
 };
 
 extern Settings settings;

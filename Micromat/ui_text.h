@@ -139,6 +139,7 @@ enum class Str : uint8_t {
   EggAuthors,
   EggHint,
   NoMainsSync,
+  ChristmasFeeling,  // Settings -> Sound: a Christmas carol at the end of cooking (issue #19)
   Count
 };
 

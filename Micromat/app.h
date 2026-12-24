@@ -35,7 +35,7 @@ enum class Screen : uint8_t { Main, Menu, Edit, Service, WifiSetup, Update, Boun
 // Choice lists come last (isChoice() relies on that order).
 enum class MenuId : uint8_t {
   Root, Defrost, Programs, SaveFavourite, Settings, Clock, Sound, Wifi, About, DebugLog, Eggs,
-  Brightness, DimLevel, DimDelay, KeyClicks, Volume, Language, AutoTime, WifiOn, DebugLogOn
+  Brightness, DimLevel, DimDelay, KeyClicks, Volume, Language, AutoTime, WifiOn, DebugLogOn, Christmas
 };
 enum class EditId : uint8_t { DefrostWeight, ClockTime };
 

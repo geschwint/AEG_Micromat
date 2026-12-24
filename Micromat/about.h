@@ -9,8 +9,8 @@
 // date from __DATE__ isn't used: with arduino-cli's build cache it only changes
 // when that one file is recompiled. The build fingerprint identifies every
 // build exactly; see FirmwareUpdate::version().)
-constexpr const char *FIRMWARE_VERSION = "1.6.0";
-constexpr const char *FIRMWARE_DATE = "2026-12-21";
+constexpr const char *FIRMWARE_VERSION = "1.7.0";
+constexpr const char *FIRMWARE_DATE = "2026-12-24";
 
 // Oven rating plate, inside the door frame (photo: AboutTheMicro.jpg).
 constexpr const char *OVEN_MAKER = "AEG";
