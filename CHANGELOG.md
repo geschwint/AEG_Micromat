@@ -19,6 +19,7 @@ Fingerprint `539e4672`. Issue #12, pull request #14.
 
 ### Documentation added after the release (same firmware 539e4672)
 - A user manual: [MANUAL.md](MANUAL.md), with a printable copy, [MANUAL.pdf](MANUAL.pdf). It explains cooking, the screen, the programs and favourites, the settings, Wi-Fi and the automatic clock, firmware updates, the sounds and what to do when something doesn't work, with a short appendix for the technician. It describes firmware 1.6.0 (with the 300 W and 200 W steps). Issue #13, pull request #15.
+- How to build so that the fingerprint matches: it depends on the folder the firmware is built in, not only on the code, so release builds are made in the main project folder. 1.6.0 (`539e4672`) was built in another folder and only gives that fingerprint when built there. Issue #17, pull request #18.
 
 ## [1.5.0] – 2026-12-19
 

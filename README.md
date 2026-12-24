@@ -90,7 +90,7 @@ firmware\Micromat_v1.0.0_2026-10-11_5cefa112.bin
 
 - **Version:** `FIRMWARE_VERSION` in `Micromat/about.h`, `major.minor.build` (see [Versions and releases](#versions-and-releases)).
 - **Build date:** the day the image was built.
-- **Fingerprint:** unique per build. The oven shows the same fingerprint in Menu → About, on the service screen, on the update page and in the boot log, so you can always match the oven to an image.
+- **Fingerprint:** unique per build. The oven shows the same fingerprint in Menu → About, on the service screen, on the update page and in the boot log, so you can always match the oven to an image. It depends on the source code and also on the **folder** the build is made in, because the build records the full file paths. So make release builds (and the check that `master` still gives a release's fingerprint) in the main folder, `C:\work\Arduino\AEG_Micromat`, never in a second git worktree. 1.6.0 is the one exception: it was built in `C:\work\Arduino\AEG_Micromat-12`, so its fingerprint `539e4672` only comes back when it is built at that path.
 
 ```powershell
 .\tools\build.ps1            # build and save the stamped image
